@@ -136,6 +136,8 @@ For time logs, expenses, invoices, machine time logs, driver journals, purchase 
 
 Some of these endpoints (driver journals, expenses, machine time logs and purchase orders) return HTTP 422 if no filter is given.
 
+Deep pages with `sortBy` on another field are limited: on the lists that support a cursor (see [Paging with a cursor](#paging-with-a-cursor)), a page that starts after the first 10 000 results, i.e. when (page - 1) × limit is 10 000 or more, returns HTTP 400 if `sortBy` is a field other than `_id`, `updatedAt`, `modifiedDate`, `createDate`, `timestamp` or the field the list is sorted on by default. Without `sortBy`, or with one of those fields, there is no such limit. To fetch more results, sort on one of those fields, use `lastModified`, or page with a cursor.
+
 User roles, user salary types, user skills, user work types and time categories are paged with 'limit' and 'page' like the lists above.
 
 The other lists of types, tags and settings (project statuses, types and tags, work order types, tags and statuses, quote templates and categories, invoice tags, machine types, object item types, driver journal types, result units, distributor contact persons, documents, document lists, custom fields, work schedules and webhook subscriptions) are not limited. All results are returned on page 1, and 'limit' is ignored. A higher page returns an empty data array, so a client that pages until it gets no results stops after page 2. They contain the same meta property, with totalPages 1 (0 if there are no results).

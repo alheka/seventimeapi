@@ -18,6 +18,7 @@ This section lists the changes in the API that can affect an integration, newest
 
 ### Changed
 
+* **Breaking:** The lists that support a cursor return HTTP 400 for a page that starts after the first 10 000 results when `sortBy` is a field other than `_id`, `updatedAt`, `modifiedDate`, `createDate`, `timestamp` or the list's default sort field. Such deep pages were sorted in memory and could fail with HTTP 500 on large accounts. Sort on one of those fields, use `lastModified`, or page with a cursor. Without `sortBy` nothing changes. See [Pagination](#pagination).
 * **Breaking:** [Create a Time Log](#create-a-time-log), [Create an Expense](#create-an-expense), [Create a Machine Time Log](#create-a-machine-time-log), [Create a Driver Journal](#create-a-driver-journal), [Create an Invoice](#create-an-invoice), [Create a Work order](#create-a-work-order) and their update endpoints: every id that refers to another record must belong to the account. This applies e.g. to the customer, project, user, time category, result unit, department, the ids on invoice rows, the time logs to invoice, and the users, machines, tags and portal users of a work order. An id that is not found, including a deleted record or an invalid value, returns HTTP 400, and nothing is saved.
   * Earlier, only some fields were checked and the others were saved as sent.
   * The fields that were checked before keep their messages, e.g. `Customer not found`, and now always return HTTP 400 (some time log errors returned HTTP 500).
