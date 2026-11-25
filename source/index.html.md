@@ -168,7 +168,7 @@ Deep pages are slow, because the server still reads every result before the page
 1. Call the list with `cursor=first` (and `limit`, `lastModified` and any other filters).
 2. While `meta.hasMore` is true, call the list again with the same filters and `cursor` set to `meta.nextCursor` from the previous response.
 
-With a cursor, the results are sorted on the time they were last changed (`updatedAt`, or `modifiedDate` for customers, projects, work orders and object items), oldest first, then on `_id`. A record that is changed while you page gets a later time and comes again on a later page; it is never missed. Records without that time are not included.
+With a cursor, the results are sorted on the time they were last changed (`updatedAt`, or `modifiedDate` for object items), oldest first, then on `_id`. A record that is changed while you page gets a later time and comes again on a later page; it is never missed. Records without that time are not included.
 
 The cursor is an opaque string: don't build or change it, only send back the value you got. `cursor` can't be combined with `page`, `sortBy` or `sortDirection` (HTTP 400), and an invalid cursor returns HTTP 400 with `Invalid cursor`. `limit` works as without a cursor (at most 500).
 
