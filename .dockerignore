@@ -1,0 +1,4 @@
+# The build image only needs the Gemfile; the sources are mounted at run time.
+*
+!Gemfile
+!Gemfile.lock

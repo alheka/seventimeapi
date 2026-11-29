@@ -21,7 +21,34 @@ Options:
 
 
 run_build() {
-  bundle exec middleman build --clean
+  if command -v bundle > /dev/null 2>&1; then
+    bundle exec middleman build --clean
+  else
+    run_build_in_docker
+  fi
+}
+
+# Used when Ruby/Bundler is not installed locally. The image is tagged with a
+# hash of its inputs, so it is only rebuilt when the Dockerfile or gems change.
+run_build_in_docker() {
+  if ! command -v docker > /dev/null 2>&1; then
+    echo "Neither bundle nor docker was found. Install one of them to build the docs." >&2
+    return 1
+  fi
+
+  local image="slate-build:$(cat Dockerfile Gemfile Gemfile.lock | sha256sum | cut -c1-12)"
+
+  if ! docker image inspect "$image" > /dev/null 2>&1; then
+    echo "Building Docker image $image (first run, or the gems have changed)..."
+    docker build --quiet --tag "$image" .
+  fi
+
+  docker run --rm \
+    --user "$(id -u):$(id -g)" \
+    --env HOME=/tmp \
+    --volume "$PWD":/srv/slate \
+    --workdir /srv/slate \
+    "$image" bundle exec middleman build --clean
 }
 
 parse_args() {
