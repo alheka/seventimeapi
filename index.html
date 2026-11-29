@@ -237,6 +237,9 @@
                   <li>
                     <a href="#example-of-39-limit-39-and-39-page-39" class="toc-h2 toc-link" data-title="Example of 'limit' and 'page'">Example of 'limit' and 'page'</a>
                   </li>
+                  <li>
+                    <a href="#paging-with-a-cursor" class="toc-h2 toc-link" data-title="Paging with a cursor">Paging with a cursor</a>
+                  </li>
               </ul>
           </li>
           <li>
@@ -417,6 +420,9 @@
                     <a href="#get-expenses" class="toc-h2 toc-link" data-title="Get Expenses">Get Expenses</a>
                   </li>
                   <li>
+                    <a href="#get-deleted-expenses" class="toc-h2 toc-link" data-title="Get Deleted Expenses">Get Deleted Expenses</a>
+                  </li>
+                  <li>
                     <a href="#get-a-specific-expense" class="toc-h2 toc-link" data-title="Get a specific Expense">Get a specific Expense</a>
                   </li>
                   <li>
@@ -585,6 +591,9 @@
                   <li>
                     <a href="#get-quote-categories" class="toc-h2 toc-link" data-title="Get Quote Categories">Get Quote Categories</a>
                   </li>
+                  <li>
+                    <a href="#create-a-quote" class="toc-h2 toc-link" data-title="Create a Quote">Create a Quote</a>
+                  </li>
               </ul>
           </li>
           <li>
@@ -665,6 +674,9 @@
               <ul class="toc-list-h2">
                   <li>
                     <a href="#get-time-logs" class="toc-h2 toc-link" data-title="Get Time Logs">Get Time Logs</a>
+                  </li>
+                  <li>
+                    <a href="#get-deleted-time-logs" class="toc-h2 toc-link" data-title="Get Deleted Time Logs">Get Deleted Time Logs</a>
                   </li>
                   <li>
                     <a href="#get-a-specific-time-log" class="toc-h2 toc-link" data-title="Get a specific Time Log">Get a specific Time Log</a>
@@ -811,6 +823,17 @@
                   </li>
               </ul>
           </li>
+          <li>
+            <a href="#changelog" class="toc-h1 toc-link" data-title="Changelog">Changelog</a>
+              <ul class="toc-list-h2">
+                  <li>
+                    <a href="#november-2026" class="toc-h2 toc-link" data-title="November 2026">November 2026</a>
+                  </li>
+                  <li>
+                    <a href="#october-2026" class="toc-h2 toc-link" data-title="October 2026">October 2026</a>
+                  </li>
+              </ul>
+          </li>
       </ul>
         <ul class="toc-footer">
             <li><a href="https://seventime.se">Seven Time</a></li>
@@ -823,6 +846,8 @@
 <p>Welcome to the Seven Time API! You can use our API to access Seven Time API endpoints.</p>
 
 <p>You can view code examples for Shell and JavaScript in the dark area to the right, and you can switch the programming language of the examples with the tabs in the top right.</p>
+
+<p>Changes in the API that can affect an integration are listed in the <a href="#changelog">Changelog</a>.</p>
 <h1 id='authentication'>Authentication</h1>
 <blockquote>
 <p>To authorize, use this code:</p>
@@ -865,7 +890,7 @@ You must replace <code>thisismysecretkey</code> with your API key.
 <p>In addition to the &#39;Client-Secret&#39;, a few fields are required in the Header:</p>
 
 <ul>
-<li>Client-Secret - Required for all requests. An invalid key returns HTTP 401. Due to the current implementation, omitting this header can return HTTP 500 instead of HTTP 401.</li>
+<li>Client-Secret - Required for all requests. A missing or invalid key returns HTTP 401.</li>
 <li>Content-type - Must be &quot;application/json&quot;. This is enforced for all non-GET requests.</li>
 <li>Accept - Must be &quot;application/json&quot;</li>
 </ul>
@@ -901,6 +926,12 @@ The data property contains the information requested.</p>
 </ul>
 
 <p>Some of these endpoints (driver journals, expenses, machine time logs and purchase orders) return HTTP 422 if no filter is given.</p>
+
+<p>Deep pages with <code>sortBy</code> on another field are limited: on the lists that support a cursor (see <a href="#paging-with-a-cursor">Paging with a cursor</a>), a page that starts after the first 10 000 results, i.e. when (page - 1) × limit is 10 000 or more, returns HTTP 400 if <code>sortBy</code> is a field other than <code>_id</code>, <code>updatedAt</code>, <code>modifiedDate</code>, <code>createDate</code>, <code>timestamp</code> or the field the list is sorted on by default. Without <code>sortBy</code>, or with one of those fields, there is no such limit. To fetch more results, sort on one of those fields, use <code>lastModified</code>, or page with a cursor.</p>
+
+<p>User roles, user salary types, user skills, user work types and time categories are paged with &#39;limit&#39; and &#39;page&#39; like the lists above.</p>
+
+<p>The other lists of types, tags and settings (project statuses, types and tags, work order types, tags and statuses, quote templates and categories, invoice tags, machine types, object item types, driver journal types, result units, distributor contact persons, documents, document lists, custom fields, work schedules and webhook subscriptions) are not limited. All results are returned on page 1, and &#39;limit&#39; is ignored. A higher page returns an empty data array, so a client that pages until it gets no results stops after page 2. They contain the same meta property, with totalPages 1 (0 if there are no results).</p>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">490</span><span class="p">,</span><span class="w">
@@ -911,6 +942,33 @@ The data property contains the information requested.</p>
     </span><span class="p">{</span><span class="w">
       </span><span class="err">//</span><span class="w"> </span><span class="err">...</span><span class="w">
     </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="err">//</span><span class="w"> </span><span class="err">...</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre><h2 id='paging-with-a-cursor'>Paging with a cursor</h2>
+<p>Deep pages are slow, because the server still reads every result before the page. To fetch all records of a list, or all records changed since a point in time, use a cursor instead of <code>page</code>:</p>
+
+<ol>
+<li>Call the list with <code>cursor=first</code> (and <code>limit</code>, <code>lastModified</code> and any other filters).</li>
+<li>While <code>meta.hasMore</code> is true, call the list again with the same filters and <code>cursor</code> set to <code>meta.nextCursor</code> from the previous response.</li>
+</ol>
+
+<p>With a cursor, the results are sorted on the time they were last changed (<code>updatedAt</code>, or <code>modifiedDate</code> for object items), oldest first, then on <code>_id</code>. A record that is changed while you page gets a later time and comes again on a later page; it is never missed. Records without that time are not included.</p>
+
+<p>The cursor is an opaque string: don&#39;t build or change it, only send back the value you got. <code>cursor</code> can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code> (HTTP 400), and an invalid cursor returns HTTP 400 with <code>Invalid cursor</code>. <code>limit</code> works as without a cursor (at most 500).</p>
+
+<p>With a cursor, the meta property only contains <code>limit</code>, <code>hasMore</code> and <code>nextCursor</code> (null on the last page), without counts.</p>
+
+<p>The cursor works on the lists of contact persons, customers, departments, distributors, driver journals, expense items, expenses, invoices, machine time logs, machines, object items, price lists, projects, purchase orders, quotes, supplement orders, supplier invoices, tasks, time logs, timers, users, vehicles and work orders.</p>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"hasMore"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"nextCursor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eyJ2IjoxLCJmIjoidXBkYXRlZEF0IiwidCI6IjIwMjYtMTEtMThUMTA6MTU6MDAuMTIzWiIsImlkIjoiNjQ1YTFiMmMzZDRlNWY2YTdiOGM5ZDBlIn0"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="err">//</span><span class="w"> </span><span class="err">...</span><span class="w">
     </span><span class="p">}</span><span class="w">
@@ -940,7 +998,7 @@ This error section is stored in a separate file in <code>includes/_errors.md</co
 </tr>
 <tr>
 <td>401</td>
-<td>Unauthorized -- Your API key is wrong, or the OAuth access token has expired or its user is no longer active. Personal API keys (keys connected to a user) are no longer supported: connect with OAuth instead.</td>
+<td>Unauthorized -- Your API key is missing or wrong, or the OAuth access token has expired or its user is no longer active. Personal API keys (keys connected to a user) are no longer supported: connect with OAuth instead.</td>
 </tr>
 <tr>
 <td>403</td>
@@ -1803,6 +1861,8 @@ This error section is stored in a separate file in <code>includes/_errors.md</co
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fb7bcd0a1b2c3d4e5001003"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-17T12:06:24.281Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-18T14:23:27.375Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Anna"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Utvecklare"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"workPhone"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
@@ -1844,6 +1904,16 @@ This error section is stored in a separate file in <code>includes/_errors.md</co
 <td>name</td>
 <td></td>
 <td>The name of the contact persons</td>
+</tr>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, contact persons that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -1895,6 +1965,8 @@ This error section is stored in a separate file in <code>includes/_errors.md</co
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fb7bcd0a1b2c3d4e5001003"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-17T12:06:24.281Z"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-18T14:23:27.375Z"</span><span class="p">,</span><span class="w">
   </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Anna"</span><span class="p">,</span><span class="w">
   </span><span class="s2">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Utvecklare"</span><span class="p">,</span><span class="w">
   </span><span class="s2">"workPhone"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
@@ -2245,7 +2317,12 @@ This error section is stored in a separate file in <code>includes/_errors.md</co
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, customers that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-HH HH:MM&#39;, &#39;YYYY-MM-HH HH:MM:SS&#39;, &#39;YYYY-MM-HHTHH:MM&#39;, &#39;YYYY-MM-HHTHH:MM:SS&#39;</td>
+<td>If specified, customers that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -2955,6 +3032,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w"> </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"572cc7ada1b2c3d4e5001006"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"selectFieldData"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
@@ -3120,6 +3202,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"59d05abda1b2c3d4e5001015"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-01T03:02:21.120Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-02T05:19:24.214Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Utveckling"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"departmentNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"isActive"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
@@ -3144,6 +3228,16 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <th>Description</th>
 </tr>
 </thead><tbody>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, departments that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
 <tr>
 <td>sortBy</td>
 <td>name</td>
@@ -3196,6 +3290,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"managerIds"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"59d05abda1b2c3d4e5001015"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-01T03:02:21.120Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-02T05:19:24.214Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Utveckling"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"departmentNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isActive"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
@@ -3253,6 +3349,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f6b2e6aa1b2c3d4e5001016"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-23T13:19:42.450Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-24T15:36:45.544Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UE lev 20200923"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"distributorNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
@@ -3300,6 +3398,16 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>name</td>
 <td></td>
 <td>If specified, distributors that match the parameter will be included.</td>
+</tr>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, distributors that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -3359,6 +3467,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
       </span><span class="s2">"emailForSelfBilling"</span><span class="p">:</span><span class="w"> </span><span class="s2">"email@company.com"</span><span class="w">
     </span><span class="p">},</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f6b2e6aa1b2c3d4e5001018"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-23T13:19:42.450Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-24T15:36:45.544Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UE lev 20200923"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"distributorNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
@@ -3423,6 +3533,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fca23dfa1b2c3d4e5001020"</span><span class="p">,</span><span class="w">
@@ -3833,10 +3948,17 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <li>a document list, using <code>documentListId</code>, e.g. the general document archive</li>
 </ul>
 
+<p>Documents and folders in a document list also contain <code>createdAt</code> and <code>updatedAt</code>, set by the server. Documents of an entity do not.</p>
+
 <blockquote>
 <p>Fetching a work order returns a documents array like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"documents"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
       </span><span class="p">{</span><span class="w">
@@ -3935,6 +4057,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>folderId</td>
 <td>No</td>
 <td>Folder id. Only used together with <code>documentListId</code>. Defaults to <code>null</code>, which returns documents and folders in the root of the document list.</td>
+</tr>
+<tr>
+<td>lastModified</td>
+<td>No</td>
+<td>If specified, documents and folders that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Only used together with <code>documentListId</code>; ignored for documents of an entity (<code>entityId</code> + <code>entityType</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
 </tr>
 </tbody></table>
 
@@ -4051,6 +4178,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"64f1daa0a1b2c3d4e5001025"</span><span class="p">,</span><span class="w">
@@ -4528,6 +4660,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5613c0eaa1b2c3d4e5001026"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-17T09:20:46.845Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-18T11:37:49.939Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
       </span><span class="s2">"driverJournalItemType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"574ed842a1b2c3d4e5001027"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"driverJournalItemTypeName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4 kr/km"</span><span class="p">,</span><span class="w">
@@ -4640,6 +4774,16 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>If specified, driver journals registered before or on this date will be included. The date has to be in the format &#39;YYYY-MM-DD&#39;</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, driver journals that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>sortBy</td>
 <td>timestamp</td>
 <td>If specified, a sort will be made on the specified parameter</td>
@@ -4691,6 +4835,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"isInvoiceable"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5613c0eaa1b2c3d4e5001033"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-17T09:20:46.845Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-18T11:37:49.939Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
     </span><span class="s2">"driverJournalItemType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"574ed842a1b2c3d4e5001034"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"driverJournalItemTypeName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"4 kr/km"</span><span class="p">,</span><span class="w">
@@ -4765,6 +4911,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5e5ef41fa1b2c3d4e5001040"</span><span class="p">,</span><span class="w">
@@ -5188,6 +5339,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"53ad2918a1b2c3d4e5001061"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2014-06-27T08:11:15.954Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2014-06-28T10:28:19.048Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"attestedBy"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
       </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2014-06-27T08:11:15.954Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"customer"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
@@ -5301,7 +5454,12 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, expenses that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+<td>If specified, expenses that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>limit</td>
@@ -5322,6 +5480,94 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>sortDirection</td>
 <td></td>
 <td>&quot;ascending&quot; or &quot;descending&quot;. If specified and sortBy is specified the sort order will be ascending or descending</td>
+</tr>
+</tbody></table>
+<h2 id='get-deleted-expenses'>Get Deleted Expenses</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/expenses/deleted?since=2026-11-20T08:00:00&amp;limit=100&amp;page=1"</span> <span class="se">\</span>
+  -H <span class="s2">"Client-Secret: thisismysecretkey"</span> <span class="se">\</span>
+  -H <span class="s2">"Content-type: application/json"</span>
+</code></pre><pre class="highlight javascript tab-javascript"><code><span class="cm">/* Sample with the request library */</span>
+
+<span class="kd">let</span> <span class="nx">url</span> <span class="o">=</span> <span class="s2">"https://app.seventime.se/api/2/expenses/deleted?since=2026-11-20T08:00:00&amp;limit=100&amp;page=1"</span><span class="p">;</span>
+<span class="kd">let</span> <span class="nx">options</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">url</span><span class="p">:</span> <span class="nx">url</span><span class="p">,</span>
+  <span class="na">headers</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"Client-Secret"</span><span class="p">:</span> <span class="s2">"thisismysecretkey"</span><span class="p">,</span>
+    <span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"Accept"</span><span class="p">:</span> <span class="s1">'application/json'</span>
+  <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="nx">request</span><span class="p">(</span><span class="nx">options</span><span class="p">,</span> <span class="kd">function</span><span class="p">(</span><span class="nx">error</span><span class="p">,</span> <span class="nx">response</span><span class="p">,</span> <span class="nx">body</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">error</span> <span class="o">&amp;&amp;</span> <span class="nx">response</span><span class="p">.</span><span class="nx">statusCode</span> <span class="o">==</span> <span class="mi">200</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kd">let</span> <span class="nx">info</span> <span class="o">=</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">body</span><span class="p">);</span>
+    <span class="c1">// Remove info.data[i]._id from your copy</span>
+  <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Error when calling API! HTTP Code: "</span> <span class="o">+</span> <span class="nx">response</span><span class="p">.</span><span class="nx">statusCode</span> <span class="o">+</span> <span class="s2">", Error message: "</span> <span class="o">+</span> <span class="nx">body</span><span class="p">.</span><span class="nx">errorMessage</span><span class="p">);</span>
+  <span class="p">}</span>
+<span class="p">});</span>
+</code></pre>
+<blockquote>
+<p>The above command returns JSON structured like this:</p>
+</blockquote>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalResourcesIsExact"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"hasMore"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"nextPage"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51203146506d961c35798485"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"deletedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-20T08:12:45.120Z"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51203146506d961c35798492"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"deletedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-20T09:03:10.517Z"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<p>This endpoint retrieves the ids of the expenses that have been deleted since a point in time, oldest first. Together with <code>lastModified</code> on <a href="#get-expenses">Get Expenses</a>, an integration can sync expenses without fetching all of them: fetch the expenses modified since your last call, and remove the ids that this endpoint returns.</p>
+
+<p>Only <code>_id</code> and the time of the deletion (<code>deletedAt</code>) are returned. An id that exists again, e.g. after a restore, is not included, but it is counted in <code>meta.totalResources</code>. The same id can be included more than once if it has been deleted more than once.</p>
+
+<p>Deletions made before the November 2026 release may be missing. To get in sync once, compare the ids of all expenses with your copy.</p>
+
+<p>With an OAuth access token, only expenses that the user can see in <a href="#get-expenses">Get Expenses</a> are included.</p>
+
+<p>The result is paginated. <code>meta.totalResources</code> is capped at 2000; if there are more deleted expenses, <code>meta.totalResourcesIsExact</code> is false and <code>meta.totalPages</code> is null. Use <code>meta.hasMore</code> and <code>meta.nextPage</code> to fetch the next page.</p>
+<h3 id='http-request-2'>HTTP Request</h3>
+<p><code>GET https://app.seventime.se/api/2/expenses/deleted</code></p>
+<h3 id='query-parameters-2'>Query Parameters</h3>
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>since</td>
+<td></td>
+<td>Required. Expenses deleted at or after the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>user</td>
+<td></td>
+<td>If specified, only expenses of this user will be included.</td>
+</tr>
+<tr>
+<td>limit</td>
+<td>100</td>
+<td>Number of ids per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number</td>
 </tr>
 </tbody></table>
 <h2 id='get-a-specific-expense'>Get a specific Expense</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/expenses/53ad2918a1b2c3d4e5001064"</span> <span class="se">\</span>
@@ -5354,6 +5600,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"53ad2918a1b2c3d4e5001065"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2014-06-27T08:11:15.954Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2014-06-28T10:28:19.048Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"attestedBy"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
     </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2014-06-27T08:11:15.954Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"customer"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
@@ -5398,7 +5646,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves a specific expense.</p>
-<h3 id='http-request-2'>HTTP Request</h3>
+<h3 id='http-request-3'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/expenses/&lt;_id&gt;</code></p>
 <h3 id='url-parameters'>URL Parameters</h3>
 <table><thead>
@@ -5448,6 +5696,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5de78aeda1b2c3d4e5001068"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-12-04T10:31:06.603Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-12-05T12:48:09.697Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
       </span><span class="s2">"tax"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w">
       </span><span class="s2">"articleNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"601310"</span><span class="p">,</span><span class="w">
@@ -5477,9 +5727,9 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves expense items.</p>
-<h3 id='http-request-3'>HTTP Request</h3>
+<h3 id='http-request-4'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/expenseItems</code></p>
-<h3 id='query-parameters-2'>Query Parameters</h3>
+<h3 id='query-parameters-3'>Query Parameters</h3>
 <table><thead>
 <tr>
 <th>Parameter</th>
@@ -5530,7 +5780,12 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, expense items that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+<td>If specified, expense items that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>limit</td>
@@ -5583,6 +5838,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5de78aed1332719192366458"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-12-04T10:31:06.603Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-12-05T12:48:09.697Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
     </span><span class="s2">"tax"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w">
     </span><span class="s2">"articleNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"601310"</span><span class="p">,</span><span class="w">
@@ -5608,7 +5865,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves a specific expense item.</p>
-<h3 id='http-request-4'>HTTP Request</h3>
+<h3 id='http-request-5'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/expenseItems/&lt;_id&gt;</code></p>
 <h3 id='url-parameters-2'>URL Parameters</h3>
 <table><thead>
@@ -5688,7 +5945,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 </span><span class="s2">"Expense created: _id: 5fbe6844a1b2c3d4e5001071"</span><span class="w">
 </span></code></pre>
 <p>This endpoint creates an expense</p>
-<h3 id='http-request-5'>HTTP Request</h3>
+<h3 id='http-request-6'>HTTP Request</h3>
 <p><code>POST https://app.seventime.se/api/2/expenses/</code></p>
 <h3 id='post-parameters'>POST Parameters</h3>
 <table><thead>
@@ -5874,7 +6131,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 </span><span class="s2">"Expense updated: _id: 5fbe684416625651d7f43257"</span><span class="w">
 </span></code></pre>
 <p>This endpoint updates an expense</p>
-<h3 id='http-request-6'>HTTP Request</h3>
+<h3 id='http-request-7'>HTTP Request</h3>
 <p><code>PUT https://app.seventime.se/api/2/expenses/</code></p>
 <h3 id='put-parameters'>PUT Parameters</h3>
 <p>The table below shows the required fields. Other available fields can be found in the section &#39;Create an Expense&#39;.</p>
@@ -5945,7 +6202,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 </span><span class="s2">"Expense deleted: _id: 5fbe6844a1b2c3d4e5001075"</span><span class="w">
 </span></code></pre>
 <p>This endpoint deletes an expense. Expenses that have been invoiced, attested or salary processed cannot be deleted.</p>
-<h3 id='http-request-7'>HTTP Request</h3>
+<h3 id='http-request-8'>HTTP Request</h3>
 <p><code>DELETE https://app.seventime.se/api/2/expenses/</code></p>
 <h3 id='delete-parameters'>DELETE Parameters</h3>
 <table><thead>
@@ -6008,6 +6265,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fab29b038bd334ab5402446"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-13T14:35:28.797Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"deliveryAddress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
         </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Kontoret"</span><span class="p">,</span><span class="w">
         </span><span class="s2">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Östra Gatan 129"</span><span class="p">,</span><span class="w">
@@ -6045,6 +6303,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
         </span><span class="s2">"5f74243ad608b22058126b12"</span><span class="w">
       </span><span class="p">],</span><span class="w">
       </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-13T14:35:28.797Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-16T09:12:44.120Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"invoiceItems"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
         </span><span class="p">{</span><span class="w">
           </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fae99b0a1b2c3d4e5001079"</span><span class="p">,</span><span class="w">
@@ -6212,6 +6471,16 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>If specified, invoices with due date before or on this date will be included. The date has to be in the format &#39;YYYY-MM-DD&#39;</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, invoices that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>sortBy</td>
 <td>invoiceDate</td>
 <td>If specified, a sort will be made on the specified parameter</td>
@@ -6305,7 +6574,9 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
       </span><span class="s2">"5f74243aa1b2c3d4e5001095"</span><span class="w">
     </span><span class="p">],</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fae99b0a1b2c3d4e5001096"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-13T14:35:28.797Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-13T14:35:28.797Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-16T09:12:44.120Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"invoiceItems"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
       </span><span class="p">{</span><span class="w">
         </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-11-13T14:35:28.795Z"</span><span class="p">,</span><span class="w">
@@ -6477,6 +6748,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f742440d608b22448b22791"</span><span class="p">,</span><span class="w">
@@ -7418,6 +7694,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5a4bc02ea1b2c3d4e5001120"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2018-01-02T17:37:02.629Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-27T12:06:19.240Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"lastHoursUsedRegDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-27T12:06:19.225Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"hoursUsed"</span><span class="p">:</span><span class="w"> </span><span class="mi">5193</span><span class="p">,</span><span class="w">
       </span><span class="s2">"lastMileageRegDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-27T12:06:19.225Z"</span><span class="p">,</span><span class="w">
@@ -7511,6 +7789,16 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
 <td>&quot;true&quot; or &quot;false&quot;. If specified, machines that match the parameter will be included.</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, machines that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>sortBy</td>
 <td>machineName</td>
 <td>If specified, a sort will be made on the specified parameter</td>
@@ -7566,6 +7854,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
     </span><span class="s2">"machineLog"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
     </span><span class="s2">"isSupplementForMachines"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5a4bc02ea1b2c3d4e5001120"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2018-01-02T17:37:02.629Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-27T12:06:19.240Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"lastHoursUsedRegDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-27T12:06:19.225Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"hoursUsed"</span><span class="p">:</span><span class="w"> </span><span class="mi">5193</span><span class="p">,</span><span class="w">
     </span><span class="s2">"lastMileageRegDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-27T12:06:19.225Z"</span><span class="p">,</span><span class="w">
@@ -7649,6 +7939,11 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"57e89fbaa1b2c3d4e5001122"</span><span class="p">,</span><span class="w">
@@ -7723,6 +8018,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"59ef4284a1b2c3d4e5001114"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-24T13:39:16.764Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-25T15:56:19.858Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"time"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w">
       </span><span class="s2">"invoiceableTime"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w">
       </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12"</span><span class="p">,</span><span class="w">
@@ -7818,6 +8115,16 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
 <td>If specified, machine time logs for the department with this name will be included</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, machine time logs that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>limit</td>
 <td>100</td>
 <td>Number of machine time logs per page. Maximum 500</td>
@@ -7871,6 +8178,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the invoice
     </span><span class="s2">"isInvoiceable"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isInvoiced"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5a4bc02ea1b2c3d4e5001116"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-24T13:39:16.764Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-10-25T15:56:19.858Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"time"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w">
     </span><span class="s2">"invoiceableTime"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w">
     </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12"</span><span class="p">,</span><span class="w">
@@ -8485,6 +8794,11 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <td>If specified, object items that have been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
 </tr>
 <tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>sortBy</td>
 <td>name</td>
 <td>If specified, a sort will be made on the specified parameter</td>
@@ -8624,6 +8938,11 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6512a01fe5b8a43c2f9d1a10"</span><span class="p">,</span><span class="w">
@@ -9064,6 +9383,8 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"58c1504aa1b2c3d4e5001123"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-03-09T12:53:30.120Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-03-10T15:10:33.214Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Grosslistan"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"isActive"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
     </span><span class="p">},</span><span class="w">
@@ -9084,6 +9405,16 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <th>Description</th>
 </tr>
 </thead><tbody>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, price lists that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
 <tr>
 <td>sortBy</td>
 <td>name</td>
@@ -9135,6 +9466,8 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"58c1504aa1b2c3d4e5001123"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-03-09T12:53:30.120Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-03-10T15:10:33.214Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isActive"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
     </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ÅF-prislista"</span><span class="w">
   </span><span class="p">}</span><span class="w">
@@ -9328,7 +9661,12 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, projects that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+<td>If specified, projects that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -9527,6 +9865,11 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5c8639c4704957d884791328"</span><span class="p">,</span><span class="w">
@@ -9576,6 +9919,11 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5b276a90a1b2c3d4e5001136"</span><span class="p">,</span><span class="w">
@@ -9621,6 +9969,11 @@ The fields <code>price</code> and <code>pricePerHour</code> cannot be set. The p
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fb2c736a1b2c3d4e5001137"</span><span class="p">,</span><span class="w">
@@ -10149,6 +10502,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"59d6041d5551819581097514"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-09-11T13:31:08.963Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-09-12T15:48:12.057Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"purchaseOrderNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1009"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"purchaseOrderName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Beställning"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"purchaseOrderInfoName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ererer"</span><span class="p">,</span><span class="w">
@@ -10296,6 +10651,16 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>If specified, purchase orders that match the parameter will be included.</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, purchase orders that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>limit</td>
 <td>100</td>
 <td>Number of purchase orders per page. Maximum 500</td>
@@ -10364,6 +10729,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Company"</span><span class="w">
     </span><span class="p">},</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"59d6041d5551819581097514"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-09-11T13:31:08.963Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2017-09-12T15:48:12.057Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"purchaseOrderNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1009"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"purchaseOrderName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Beställning"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"purchaseOrderInfoName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ererer"</span><span class="p">,</span><span class="w">
@@ -11317,7 +11684,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
         </span><span class="p">}</span><span class="w">
       </span><span class="p">],</span><span class="w">
       </span><span class="s2">"invoiceItems"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
-      </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-01-07T17:15:08.532Z"</span><span class="w">
+      </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-01-07T17:15:08.532Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-01-09T08:21:44.120Z"</span><span class="w">
     </span><span class="p">},</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="err">//</span><span class="w"> </span><span class="err">...</span><span class="w">
@@ -11326,6 +11694,10 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves quotes.</p>
+
+<aside class="notice">
+To keep the responses small, use <code>include</code> to only get the quote head and the parts you need, and <code>lastModified</code> to only get the quotes that have changed since your last call. The full quote is always available with <a href="#get-a-specific-quote">Get a specific Quote</a>.
+</aside>
 <h3 id='http-request'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/quotes</code></p>
 <h3 id='query-parameters'>Query Parameters</h3>
@@ -11365,6 +11737,21 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>toValidToDate</td>
 <td></td>
 <td>If specified, quotes with valid to date before or on this date will be included. The date has to be in the format &#39;YYYY-MM-DD&#39;</td>
+</tr>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, quotes that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
+<td>include</td>
+<td></td>
+<td>If specified, only the quote head is returned plus the parts listed, comma separated: <code>invoiceItems</code>, <code>quoteElements</code>, <code>quoteConditionsContent</code>, <code>quoteLogEntries</code>, <code>budgetCalculation</code>, <code>documents</code>. Use <code>include=none</code> for the quote head only. If not specified, the full quotes are returned. Example: <code>include=invoiceItems,quoteLogEntries</code></td>
 </tr>
 <tr>
 <td>limit</td>
@@ -11619,7 +12006,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
       </span><span class="p">}</span><span class="w">
     </span><span class="p">],</span><span class="w">
     </span><span class="s2">"invoiceItems"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
-    </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-01-07T17:15:08.532Z"</span><span class="w">
+    </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-01-07T17:15:08.532Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-01-09T08:21:44.120Z"</span><span class="w">
   </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
@@ -11666,6 +12054,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fb02816a1b2c3d4e5001181"</span><span class="p">,</span><span class="w">
@@ -11771,6 +12164,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"58a678badc33073a42215684"</span><span class="p">,</span><span class="w">
@@ -11810,6 +12208,453 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>&quot;ascending&quot; or &quot;descending&quot;. If specified and sortBy is specified the sort order will be ascending or descending</td>
 </tr>
 </tbody></table>
+<h2 id='create-a-quote'>Create a Quote</h2><pre class="highlight shell tab-shell"><code>curl -X POST <span class="s2">"https://app.seventime.se/api/2/quotes"</span> <span class="se">\</span>
+  -H <span class="s2">"Client-Secret: thisismysecretkey"</span> <span class="se">\</span>
+  -H <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
+  -d <span class="s1">'{"quoteTemplate":"5fb02816a1b2c3d4e5001181","customer":"571f2105a1b2c3d4e5001108","createdByUser":"51718241fdb7084835249227","invoiceItems":[{"itemType":"expense","articleNumber":"203","numberOfItems":5},{"itemType":"timelog","timeCategory":"5f48eb3ea1b2c3d4e5001190","numberOfItems":8}]}'</span>
+</code></pre><pre class="highlight javascript tab-javascript"><code><span class="kd">let</span> <span class="nx">jsonData</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">quoteTemplate</span><span class="p">:</span> <span class="s1">'5fb02816a1b2c3d4e5001181'</span><span class="p">,</span>
+  <span class="na">customer</span><span class="p">:</span> <span class="s1">'571f2105a1b2c3d4e5001108'</span><span class="p">,</span>
+  <span class="na">createdByUser</span><span class="p">:</span> <span class="s1">'51718241fdb7084835249227'</span><span class="p">,</span>
+  <span class="na">invoiceItems</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span> <span class="na">itemType</span><span class="p">:</span> <span class="s1">'expense'</span><span class="p">,</span> <span class="na">articleNumber</span><span class="p">:</span> <span class="s1">'203'</span><span class="p">,</span> <span class="na">numberOfItems</span><span class="p">:</span> <span class="mi">5</span> <span class="p">},</span>
+    <span class="p">{</span> <span class="na">itemType</span><span class="p">:</span> <span class="s1">'timelog'</span><span class="p">,</span> <span class="na">timeCategory</span><span class="p">:</span> <span class="s1">'5f48eb3ea1b2c3d4e5001190'</span><span class="p">,</span> <span class="na">numberOfItems</span><span class="p">:</span> <span class="mi">8</span> <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">};</span>
+
+<span class="kd">let</span> <span class="nx">options</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">url</span><span class="p">:</span> <span class="s1">'https://app.seventime.se/api/2/quotes'</span><span class="p">,</span>
+  <span class="na">json</span><span class="p">:</span> <span class="nx">jsonData</span><span class="p">,</span>
+  <span class="na">headers</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"Client-Secret"</span><span class="p">:</span> <span class="s2">"thisismysecretkey"</span><span class="p">,</span>
+    <span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"Accept"</span><span class="p">:</span> <span class="s1">'application/json'</span>
+  <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="nx">request</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="nx">options</span><span class="p">,</span> <span class="kd">function</span> <span class="p">(</span><span class="nx">error</span><span class="p">,</span> <span class="nx">response</span><span class="p">,</span> <span class="nx">body</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">error</span> <span class="o">&amp;&amp;</span> <span class="nx">response</span><span class="p">.</span><span class="nx">statusCode</span> <span class="o">===</span> <span class="mi">200</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Quote created: _id: "</span> <span class="o">+</span> <span class="nx">body</span><span class="p">.</span><span class="nx">_id</span><span class="p">);</span>
+  <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"ERROR! Unable to create quote: "</span> <span class="o">+</span> <span class="p">(</span><span class="nx">body</span> <span class="o">&amp;&amp;</span> <span class="nx">body</span><span class="p">.</span><span class="nx">errorMessage</span><span class="p">));</span>
+  <span class="p">}</span>
+<span class="p">});</span>
+</code></pre>
+<blockquote>
+<p>The above command returns JSON structured like this:</p>
+</blockquote>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6930a1f2a1b2c3d4e5001201"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteType"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteStatus"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Offert"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteInfoName"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteTemplate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fb02816a1b2c3d4e5001181"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteCategory"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteCategoryName"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"language"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SV"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"createdByUser"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51718241fdb7084835249227"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"createdByUserName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Anna Andersson"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"ourReference"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51718241fdb7084835249227"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"ourReferenceName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Anna Andersson"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"customer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"571f2105a1b2c3d4e5001108"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"customerName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Company"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"customerNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"44312"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"customerAddress"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Östra Gatan 129&lt;br&gt;123 45 Stockholm"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"customerVAT"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-19T23:00:00.000Z"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"validToDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-19T23:00:00.000Z"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-20T14:12:31.207Z"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"totalAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">5700</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"totalTaxAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">1425</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"totalAmountInclTax"</span><span class="p">:</span><span class="w"> </span><span class="mi">7125</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"taxPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"totalCost"</span><span class="p">:</span><span class="w"> </span><span class="mi">3100</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"currencyCode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SEK"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"currencyRate"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"marking"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"yourOrderNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"enableQuoteConditions"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteConditionsContent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;p&gt;Villkor&lt;/p&gt;"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"multipleTaxesOnRows"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"showPriceInclTaxesOnRows"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"publicLink"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ObLBZZ0wDWcjlxzUbYtLL"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"quoteElements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"itemId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.1735729354019433"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"elementTypeId"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"content"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="s2">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tack för er förfrågan!"</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"itemId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.086780107201752"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"elementTypeId"</span><span class="p">:</span><span class="w"> </span><span class="mi">1200</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"content"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="s2">"invoiceItems"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+          </span><span class="p">{</span><span class="w">
+            </span><span class="s2">"itemId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.4196323818927584"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"itemOrder"</span><span class="p">:</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"itemType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expense"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"expenseItem"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5de78aeda1b2c3d4e5001177"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"expenseItemName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Kabel"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"articleNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"203"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"numberOfItems"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"m"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"unitPrice"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"unitCost"</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"discountPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"taxPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalTaxAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">125</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalAmountInclTax"</span><span class="p">:</span><span class="w"> </span><span class="mi">625</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalCost"</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="w">
+          </span><span class="p">},</span><span class="w">
+          </span><span class="p">{</span><span class="w">
+            </span><span class="s2">"itemId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.7710563215462096"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"itemOrder"</span><span class="p">:</span><span class="w"> </span><span class="mi">2048</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"itemType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"time"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"timeCategory"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f48eb3ea1b2c3d4e5001190"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"categoryName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Montör"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"articleNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"numberOfItems"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tim"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"unitPrice"</span><span class="p">:</span><span class="w"> </span><span class="mi">650</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"unitCost"</span><span class="p">:</span><span class="w"> </span><span class="mi">350</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"discountPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"taxPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">5200</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalTaxAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">1300</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalAmountInclTax"</span><span class="p">:</span><span class="w"> </span><span class="mi">6500</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"totalCost"</span><span class="p">:</span><span class="w"> </span><span class="mi">2800</span><span class="w">
+          </span><span class="p">}</span><span class="w">
+        </span><span class="p">],</span><span class="w">
+        </span><span class="s2">"taxPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"totalAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">5700</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"totalTaxAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">1425</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"totalAmountInclTax"</span><span class="p">:</span><span class="w"> </span><span class="mi">7125</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"totalCost"</span><span class="p">:</span><span class="w"> </span><span class="mi">3100</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="err">//</span><span class="w"> </span><span class="err">...</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="s2">"deliveryAddress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"address2"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"zipCode"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"city"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"phone"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="s2">"documents"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
+  </span><span class="s2">"tags"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
+  </span><span class="s2">"quoteLogEntries"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6930a1f2a1b2c3d4e5001202"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"logType"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"user"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51718241fdb7084835249227"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"userName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Anna Andersson"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"logDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-20T14:12:31.207Z"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+  </span><span class="err">//</span><span class="w"> </span><span class="err">...</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span><span class="s2">"Quote created: _id: 6930a1f2a1b2c3d4e5001201"</span><span class="w">
+</span></code></pre>
+<p>This endpoint creates a quote or an opportunity from a quote template, as when a quote is created from the template in Seven Time:</p>
+
+<ul>
+<li>The quote gets the template&#39;s sections, texts in the quote&#39;s language, documents, category and VAT settings, and the defaults of the quote settings (e.g. the number of days the quote is valid, the terms and the footer).</li>
+<li>The quote gets the customer&#39;s name, number, address, VAT number, delivery address and price lists.</li>
+<li>The rows in <code>invoiceItems</code> are added to the template&#39;s first price table, after any rows the template already has. A row gets the same name, unit, VAT rate, cost and price as when the article, time category or machine is chosen on a new row in Seven Time, from the customer&#39;s price lists, the project&#39;s prices, discounts and markups. Values specified on the row replace the calculated ones.</li>
+<li>If the article is a bundle, its articles are added as rows after it, as in Seven Time. They are hidden on the quote if the bundle is set to not show its articles.</li>
+<li>The totals of the price tables and the quote are calculated.</li>
+</ul>
+
+<p>The webhook event <code>quote.created</code> is sent, and the seller (<code>salesAgent</code>) is notified as in Seven Time. The created quote is returned directly (not wrapped in a <code>data</code> property), with the same fields as <a href="#get-a-specific-quote">Get a specific Quote</a>.</p>
+
+<p>Only drafts, opportunities and normal quotes can be created. ROT, RUT and green deduction quotes can&#39;t be created through the API yet.</p>
+
+<p>Validation errors (e.g. a missing required field, an id that is not found or an invalid value) return HTTP 400 with a descriptive <code>errorMessage</code>, and nothing is created. HTTP 500 is only returned for server errors.</p>
+
+<p>With an OAuth access token, the user needs the permission to work with quotes. Without the permission to see costs on quotes, <code>unitCost</code> is ignored and the costs are calculated by Seven Time.</p>
+<h3 id='http-request-5'>HTTP Request</h3>
+<p><code>POST https://app.seventime.se/api/2/quotes</code></p>
+<h3 id='post-parameters'>POST Parameters</h3>
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>quoteTemplate</td>
+<td>String</td>
+<td>Yes</td>
+<td>Id of the quote template. See <a href="#get-quote-templates">Get Quote Templates</a>. The template must be active</td>
+</tr>
+<tr>
+<td>customer</td>
+<td>String</td>
+<td>Yes</td>
+<td>Id of the customer</td>
+</tr>
+<tr>
+<td>createdByUser</td>
+<td>String</td>
+<td>Yes</td>
+<td>Id of the user who created the quote. The user is also set as our reference if <code>ourReference</code> is not specified</td>
+</tr>
+<tr>
+<td>quoteStatus</td>
+<td>Number</td>
+<td>No</td>
+<td>1 for &#39;Draft&#39; and 10 for &#39;Opportunity&#39;. If not specified, this will be set to 1. A quote can&#39;t be created as sent</td>
+</tr>
+<tr>
+<td>quoteType</td>
+<td>Number</td>
+<td>No</td>
+<td>Type of quote. Only 0 (Normal) can be created</td>
+</tr>
+<tr>
+<td>language</td>
+<td>String</td>
+<td>No</td>
+<td>Language of the quote given as a language code, e.g. SV or EN. Must be one of the languages in the quote settings. If not specified, this will be set to the only language in the quote settings, else SV</td>
+</tr>
+<tr>
+<td>quoteName</td>
+<td>String</td>
+<td>No</td>
+<td>Name of the quote. If not specified, this will be set to the quote name in the quote settings for the language, and for an opportunity to &#39;Opportunity&#39; translated to the language</td>
+</tr>
+<tr>
+<td>quoteDate</td>
+<td>String</td>
+<td>No</td>
+<td>Quote date. Has to be in the format YYYY-MM-DD. If not specified, this will be set to the current date</td>
+</tr>
+<tr>
+<td>validToDate</td>
+<td>String</td>
+<td>No*</td>
+<td>Date the quote is valid to. Has to be in the format YYYY-MM-DD. If not specified, this will be set to the quote date + the number of days a quote is valid in the quote settings. *Required for a quote (not an opportunity) if the quote settings have no number of days</td>
+</tr>
+<tr>
+<td>ourReference</td>
+<td>String</td>
+<td>No</td>
+<td>Id of the user that will be set as our reference</td>
+</tr>
+<tr>
+<td>salesAgent</td>
+<td>String</td>
+<td>No</td>
+<td>Id of the user that will be set as the seller</td>
+</tr>
+<tr>
+<td>contactPerson</td>
+<td>String</td>
+<td>No</td>
+<td>Id of the contact person. Must be a contact person of the customer. If <code>marking</code> is not specified, the contact person&#39;s marking is used</td>
+</tr>
+<tr>
+<td>project</td>
+<td>String</td>
+<td>No</td>
+<td>Id of the project of the quote. If the project has a delivery address, it is used instead of the customer&#39;s</td>
+</tr>
+<tr>
+<td>objectItem</td>
+<td>String</td>
+<td>No</td>
+<td>Id of the object item</td>
+</tr>
+<tr>
+<td>quoteCategory</td>
+<td>String</td>
+<td>No</td>
+<td>Id of the quote category. See <a href="#get-quote-categories">Get Quote Categories</a>. If not specified, the template&#39;s category is used</td>
+</tr>
+<tr>
+<td>marking</td>
+<td>String</td>
+<td>No</td>
+<td>Marking on the quote</td>
+</tr>
+<tr>
+<td>yourOrderNumber</td>
+<td>String</td>
+<td>No</td>
+<td>Your order number</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>String</td>
+<td>No</td>
+<td>Notes on the quote</td>
+</tr>
+<tr>
+<td>deliveryAddress</td>
+<td>Object</td>
+<td>No</td>
+<td>Delivery address. Replaces the delivery address of the customer and the project. Same attributes as <code>deliveryAddress</code> in <a href="#create-an-invoice">Create an Invoice</a></td>
+</tr>
+<tr>
+<td>tags</td>
+<td>Array</td>
+<td>No</td>
+<td>Array of quote tag ids</td>
+</tr>
+<tr>
+<td>invoiceItems</td>
+<td>Array</td>
+<td>No</td>
+<td>Array containing objects with the rows of the quote. See below for details. If the template has no price table, rows can&#39;t be specified</td>
+</tr>
+</tbody></table>
+
+<p><strong>Attributes for invoiceItems</strong></p>
+
+<p>The field invoiceItems should be an array containing objects with the attributes shown below</p>
+
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>itemType</td>
+<td>String</td>
+<td>Yes</td>
+<td>Item type of the row, see below for details</td>
+</tr>
+<tr>
+<td>expenseItem</td>
+<td>String</td>
+<td>No*</td>
+<td>Id of the expense item. *For itemType expense, expenseItem or articleNumber is required</td>
+</tr>
+<tr>
+<td>articleNumber</td>
+<td>String</td>
+<td>No*</td>
+<td>For itemType expense without expenseItem: the expense item is looked up by its article number, first among the account&#39;s active expense items and then among the expense items of the account&#39;s wholesalers. The article number must match exactly one expense item. For itemType general: the article number shown on the row</td>
+</tr>
+<tr>
+<td>timeCategory</td>
+<td>String</td>
+<td>No*</td>
+<td>Id of the time category. *Required if itemType is timelog. Must be invoiceable and not an absence type</td>
+</tr>
+<tr>
+<td>machine</td>
+<td>String</td>
+<td>No*</td>
+<td>Id of the machine. *Required if itemType is machineTimeLog</td>
+</tr>
+<tr>
+<td>description</td>
+<td>String</td>
+<td>No</td>
+<td>Description of the row, or the text of a text row. If not specified, the description of the expense item is used</td>
+</tr>
+<tr>
+<td>name</td>
+<td>String</td>
+<td>No</td>
+<td>For itemType general: used as the description if <code>description</code> is not specified</td>
+</tr>
+<tr>
+<td>numberOfItems</td>
+<td>Number</td>
+<td>No</td>
+<td>Quantity of the item. If not specified, this will be set to 1</td>
+</tr>
+<tr>
+<td>unit</td>
+<td>String</td>
+<td>No</td>
+<td>Unit of the item. If not specified, the unit of the expense item is used, &#39;tim&#39; for time and machine rows and &#39;st&#39; for general rows</td>
+</tr>
+<tr>
+<td>unitPrice</td>
+<td>Number</td>
+<td>No</td>
+<td>Unit price of the item. If not specified, the price is calculated as in Seven Time</td>
+</tr>
+<tr>
+<td>pricePerHour</td>
+<td>Number</td>
+<td>No</td>
+<td>Price per hour for timelog rows. Same as unitPrice</td>
+</tr>
+<tr>
+<td>unitCost</td>
+<td>Number</td>
+<td>No</td>
+<td>Purchase price of the item. If not specified, the cost is calculated as in Seven Time</td>
+</tr>
+<tr>
+<td>discountPercent</td>
+<td>Number</td>
+<td>No</td>
+<td>Discount of the item. Can only be specified if &quot;Discount on rows&quot; is enabled in the quote settings. If not specified, the customer&#39;s discount is used when the setting is enabled</td>
+</tr>
+<tr>
+<td>taxPercent</td>
+<td>Number</td>
+<td>No</td>
+<td>Tax percent of the item, between 0 and 100. Only used if the template has different taxes on the rows. If not specified, the tax percent of the expense item or the price table is used</td>
+</tr>
+</tbody></table>
+
+<p><strong>Item types</strong></p>
+
+<table><thead>
+<tr>
+<th>Item type</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>expense</td>
+<td>Expense row</td>
+</tr>
+<tr>
+<td>timelog</td>
+<td>Time log row</td>
+</tr>
+<tr>
+<td>machineTimeLog</td>
+<td>Machine time log row</td>
+</tr>
+<tr>
+<td>general</td>
+<td>Free-text row</td>
+</tr>
+<tr>
+<td>text</td>
+<td>Text row</td>
+</tr>
+<tr>
+<td>blank</td>
+<td>Blank row</td>
+</tr>
+</tbody></table>
 <h1 id='result-units'>Result Units</h1><h2 id='get-result-units'>Get Result Units</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/resultUnits"</span> <span class="se">\</span>
   -H <span class="s2">"Client-Secret: thisismysecretkey"</span> <span class="se">\</span>
   -H <span class="s2">"Content-type: application/json"</span>
@@ -11838,6 +12683,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"57076abea1b2c3d4e5001186"</span><span class="p">,</span><span class="w">
@@ -12015,12 +12865,17 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalResourcesIsExact"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
     </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"hasMore"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"nextPage"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w">
   </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5ba5619aa1b2c3d4e5001189"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2018-09-25T07:12:46.369Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2018-09-26T09:29:49.463Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Discount"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
       </span><span class="s2">"headerText"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
@@ -12117,9 +12972,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
   </span><span class="p">]</span><span class="w">
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
-<p>This endpoint retrieves supplement orders.</p>
+<p>This endpoint retrieves supplement orders. Without <code>project</code>, all supplement orders of the account are listed.</p>
+
+<p>The result is paginated. <code>meta.totalResources</code> is capped at 2000; if there are more matching supplement orders, <code>meta.totalResourcesIsExact</code> is false and <code>meta.totalPages</code> is null. Use <code>meta.hasMore</code> and <code>meta.nextPage</code> to fetch the next page.</p>
 <h3 id='http-request'>HTTP Request</h3>
-<p><code>GET https://app.seventime.se/api/2/supplementOrders/?project=5f924f4fa1b2c3d4e5001188</code></p>
+<p><code>GET https://app.seventime.se/api/2/supplementOrders</code></p>
 <h3 id='query-parameters'>Query Parameters</h3>
 <table><thead>
 <tr>
@@ -12131,7 +12988,17 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>project</td>
 <td></td>
-<td>Required. Id of the project that supplement orders will be retrieved from. The list endpoint requires this query parameter.</td>
+<td>If specified, only supplement orders of the project will be included.</td>
+</tr>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, supplement orders that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -12155,7 +13022,7 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </tr>
 </tbody></table>
 
-<p>A request without <code>project</code> returns HTTP status 400 with <code>{&quot;errorMessage&quot;: &quot;Field &#39;project&#39; required&quot;}</code>.</p>
+<p>An empty <code>project</code> (<code>?project=</code>) returns HTTP status 400 with <code>{&quot;errorMessage&quot;: &quot;Field &#39;project&#39; required&quot;}</code>.</p>
 <h2 id='get-a-specific-supplement-order'>Get a specific Supplement Order</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/supplementOrders/5ba5619aa1b2c3d4e5001194"</span> <span class="se">\</span>
   -H <span class="s2">"Client-Secret: thisismysecretkey"</span> <span class="se">\</span>
   -H <span class="s2">"Content-type: application/json"</span>
@@ -12186,6 +13053,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5ba5619aa1b2c3d4e5001194"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2018-09-25T07:12:46.369Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2018-09-26T09:29:49.463Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Discount"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
       </span><span class="s2">"headerText"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
@@ -12336,6 +13205,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f62c528a1b2c3d4e5001198"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-15T13:44:06.566Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-16T16:01:09.660Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"isInvoiceable"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
       </span><span class="s2">"isInvoiced"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
       </span><span class="s2">"selfBillingTimeLogIds"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
@@ -12517,7 +13388,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, supplier invoices that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-HH HH:MM&#39;, &#39;YYYY-MM-HH HH:MM:SS&#39;, &#39;YYYY-MM-HHTHH:MM&#39;, &#39;YYYY-MM-HHTHH:MM:SS&#39;</td>
+<td>If specified, supplier invoices that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -12570,6 +13446,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f62c528a1b2c3d4e5001203"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-15T13:44:06.566Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-09-16T16:01:09.660Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isInvoiceable"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isInvoiced"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
     </span><span class="s2">"selfBillingTimeLogIds"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
@@ -13495,6 +14373,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5dd00310a1b2c3d4e5001216"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-11-22T14:51:42.224Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-11-23T17:08:45.318Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"API task"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"tags"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
       </span><span class="s2">"dependsOn"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
@@ -13595,6 +14475,16 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>&quot;true&quot; or &quot;false&quot;. If specified, only completed or only not completed tasks will be included.</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, tasks that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>sortBy</td>
 <td>title</td>
 <td>If specified, a sort will be made on the specified parameter</td>
@@ -13647,6 +14537,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5dd00310a1b2c3d4e5001216"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-11-22T14:51:42.224Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-11-23T17:08:45.318Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"API task"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"tags"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
     </span><span class="s2">"dependsOn"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
@@ -13995,6 +14887,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"514959f8a1b2c3d4e5001222"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2013-03-16T11:39:36.437Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2013-03-17T13:56:39.531Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"allDay"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
       </span><span class="s2">"cost"</span><span class="p">:</span><span class="w"> </span><span class="mf">10690.5824</span><span class="p">,</span><span class="w">
       </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2013-03-16T11:39:36.437Z"</span><span class="p">,</span><span class="w">
@@ -14118,7 +15012,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, time logs that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+<td>If specified, time logs that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>limit</td>
@@ -14139,6 +15038,94 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>sortDirection</td>
 <td></td>
 <td>&quot;ascending&quot; or &quot;descending&quot;. If specified and sortBy is specified the sort order will be ascending or descending</td>
+</tr>
+</tbody></table>
+<h2 id='get-deleted-time-logs'>Get Deleted Time Logs</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/timeLogs/deleted?since=2026-11-20T08:00:00&amp;limit=100&amp;page=1"</span> <span class="se">\</span>
+  -H <span class="s2">"Client-Secret: thisismysecretkey"</span> <span class="se">\</span>
+  -H <span class="s2">"Content-type: application/json"</span>
+</code></pre><pre class="highlight javascript tab-javascript"><code><span class="cm">/* Sample with the request library */</span>
+
+<span class="kd">let</span> <span class="nx">url</span> <span class="o">=</span> <span class="s2">"https://app.seventime.se/api/2/timeLogs/deleted?since=2026-11-20T08:00:00&amp;limit=100&amp;page=1"</span><span class="p">;</span>
+<span class="kd">let</span> <span class="nx">options</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">url</span><span class="p">:</span> <span class="nx">url</span><span class="p">,</span>
+  <span class="na">headers</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"Client-Secret"</span><span class="p">:</span> <span class="s2">"thisismysecretkey"</span><span class="p">,</span>
+    <span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"Accept"</span><span class="p">:</span> <span class="s1">'application/json'</span>
+  <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="nx">request</span><span class="p">(</span><span class="nx">options</span><span class="p">,</span> <span class="kd">function</span><span class="p">(</span><span class="nx">error</span><span class="p">,</span> <span class="nx">response</span><span class="p">,</span> <span class="nx">body</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">error</span> <span class="o">&amp;&amp;</span> <span class="nx">response</span><span class="p">.</span><span class="nx">statusCode</span> <span class="o">==</span> <span class="mi">200</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kd">let</span> <span class="nx">info</span> <span class="o">=</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">body</span><span class="p">);</span>
+    <span class="c1">// Remove info.data[i]._id from your copy</span>
+  <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Error when calling API! HTTP Code: "</span> <span class="o">+</span> <span class="nx">response</span><span class="p">.</span><span class="nx">statusCode</span> <span class="o">+</span> <span class="s2">", Error message: "</span> <span class="o">+</span> <span class="nx">body</span><span class="p">.</span><span class="nx">errorMessage</span><span class="p">);</span>
+  <span class="p">}</span>
+<span class="p">});</span>
+</code></pre>
+<blockquote>
+<p>The above command returns JSON structured like this:</p>
+</blockquote>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalResourcesIsExact"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"hasMore"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"nextPage"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51203146506d961c35798485"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"deletedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-20T08:12:45.120Z"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"51203146506d961c35798492"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"deletedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-20T09:03:10.517Z"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<p>This endpoint retrieves the ids of the time logs that have been deleted since a point in time, oldest first. Together with <code>lastModified</code> on <a href="#get-time-logs">Get Time Logs</a>, an integration can sync time logs without fetching all of them: fetch the time logs modified since your last call, and remove the ids that this endpoint returns. Deleted absences are included.</p>
+
+<p>Only <code>_id</code> and the time of the deletion (<code>deletedAt</code>) are returned. An id that exists again, e.g. after a restore, is not included, but it is counted in <code>meta.totalResources</code>. The same id can be included more than once if it has been deleted more than once.</p>
+
+<p>Deletions made before the November 2026 release may be missing. To get in sync once, compare the ids of all time logs with your copy.</p>
+
+<p>With an OAuth access token, only time logs that the user can see in <a href="#get-time-logs">Get Time Logs</a> are included.</p>
+
+<p>The result is paginated. <code>meta.totalResources</code> is capped at 2000; if there are more deleted time logs, <code>meta.totalResourcesIsExact</code> is false and <code>meta.totalPages</code> is null. Use <code>meta.hasMore</code> and <code>meta.nextPage</code> to fetch the next page.</p>
+<h3 id='http-request-2'>HTTP Request</h3>
+<p><code>GET https://app.seventime.se/api/2/timeLogs/deleted</code></p>
+<h3 id='query-parameters-2'>Query Parameters</h3>
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>since</td>
+<td></td>
+<td>Required. Time logs deleted at or after the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;</td>
+</tr>
+<tr>
+<td>user</td>
+<td></td>
+<td>If specified, only time logs of this user will be included.</td>
+</tr>
+<tr>
+<td>limit</td>
+<td>100</td>
+<td>Number of ids per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number</td>
 </tr>
 </tbody></table>
 <h2 id='get-a-specific-time-log'>Get a specific Time Log</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/timeLogs/514959f8a1b2c3d4e5001226"</span> <span class="se">\</span>
@@ -14183,6 +15170,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
     </span><span class="s2">"isInvoiceable"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isInvoiced"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"514959f8a1b2c3d4e5001226"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2013-03-16T11:39:36.437Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2013-03-17T13:56:39.531Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"cost"</span><span class="p">:</span><span class="w"> </span><span class="mf">10690.5824</span><span class="p">,</span><span class="w">
     </span><span class="s2">"createDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2013-03-16T11:39:36.437Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"customer"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
@@ -14221,7 +15210,7 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves a specific time log.</p>
-<h3 id='http-request-2'>HTTP Request</h3>
+<h3 id='http-request-3'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/timeLogs/&lt;_id&gt;</code></p>
 <h3 id='url-parameters'>URL Parameters</h3>
 <table><thead>
@@ -14263,6 +15252,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"58cd3c47a1b2c3d4e5001231"</span><span class="p">,</span><span class="w">
@@ -14288,9 +15282,9 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves time categories.</p>
-<h3 id='http-request-3'>HTTP Request</h3>
+<h3 id='http-request-4'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/TimeCategories</code></p>
-<h3 id='query-parameters-2'>Query Parameters</h3>
+<h3 id='query-parameters-3'>Query Parameters</h3>
 <table><thead>
 <tr>
 <th>Parameter</th>
@@ -14301,7 +15295,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>limit</td>
 <td>100</td>
-<td>Maximum number of time categories to return. Maximum 500</td>
+<td>Number of time categories per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number. See &#39;Pagination&#39;</td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -14362,7 +15361,7 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint retrieves a specific time category.</p>
-<h3 id='http-request-4'>HTTP Request</h3>
+<h3 id='http-request-5'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/timeCategories/&lt;_id&gt;</code></p>
 <h3 id='url-parameters-2'>URL Parameters</h3>
 <table><thead>
@@ -14435,7 +15434,7 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>This endpoint creates a time log</p>
-<h3 id='http-request-5'>HTTP Request</h3>
+<h3 id='http-request-6'>HTTP Request</h3>
 <p><code>POST https://app.seventime.se/api/2/timeLogs/</code></p>
 <h3 id='post-parameters'>POST Parameters</h3>
 <table><thead>
@@ -14608,7 +15607,7 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>This endpoint updates a time log. Time logs that have been invoiced, salary processed or attested (<code>status</code> 3) cannot be updated - an attest has to be removed in Seven Time first.</p>
 
 <p><code>status</code> can only be changed between 1 (new) and 2 (finished). Attest (3) and waiting for attest (10) are only set by the attest flow in Seven Time. <code>isAbsence</code> cannot be changed on an existing time log, and the fields <code>attestedBy</code> and <code>attestItem</code> are ignored.</p>
-<h3 id='http-request-6'>HTTP Request</h3>
+<h3 id='http-request-7'>HTTP Request</h3>
 <p><code>PUT https://app.seventime.se/api/2/timeLogs/</code></p>
 <h3 id='put-parameters'>PUT Parameters</h3>
 <p>The table below shows the required fields. Other available fields can be found in the section &#39;Create a Time Log&#39;.</p>
@@ -14684,7 +15683,7 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 </span><span class="s2">"Time log deleted: _id: 51203146506d961c35798485"</span><span class="w">
 </span></code></pre>
 <p>This endpoint deletes a time log. Time logs that have been invoiced, salary processed or attested (<code>status</code> 3) cannot be deleted.</p>
-<h3 id='http-request-7'>HTTP Request</h3>
+<h3 id='http-request-8'>HTTP Request</h3>
 <p><code>DELETE https://app.seventime.se/api/2/timeLogs/</code></p>
 <h3 id='delete-parameters'>DELETE Parameters</h3>
 <table><thead>
@@ -14748,6 +15747,8 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
         </span><span class="s2">"coordinates"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w">
       </span><span class="p">},</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"67081373a1b2c3d4e5001233"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2024-10-15T14:21:02.731Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2024-10-15T14:21:02.731Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"startTimestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2024-10-15T14:21:02.720Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"realStartTimestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2024-10-15T14:21:02.720Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"machineTimeSupplements"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
@@ -14800,6 +15801,16 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>workOrder</td>
 <td></td>
 <td>If specified, timers that match the parameter will be included.</td>
+</tr>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, timers that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>limit</td>
@@ -15123,6 +16134,16 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <td>If specified, users that match the parameter will be included.</td>
 </tr>
 <tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, users that have been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
+<tr>
 <td>limit</td>
 <td>100</td>
 <td>Number of users per page. Maximum 500</td>
@@ -15247,6 +16268,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"userRoleId"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
@@ -15272,7 +16298,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>limit</td>
 <td>100</td>
-<td>Maximum number of items to return. Maximum 500</td>
+<td>Number of items per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number. See &#39;Pagination&#39;</td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -15313,6 +16344,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5834419ca1b2c3d4e5001235"</span><span class="p">,</span><span class="w">
@@ -15348,7 +16384,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>limit</td>
 <td>100</td>
-<td>Maximum number of items to return. Maximum 500</td>
+<td>Number of items per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number. See &#39;Pagination&#39;</td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -15389,6 +16430,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"59f9d1c5a1b2c3d4e5001236"</span><span class="p">,</span><span class="w">
@@ -15417,7 +16463,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>limit</td>
 <td>100</td>
-<td>Maximum number of items to return. Maximum 500</td>
+<td>Number of items per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number. See &#39;Pagination&#39;</td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -15458,6 +16509,11 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f442181a1b2c3d4e5001238"</span><span class="p">,</span><span class="w">
@@ -15484,7 +16540,12 @@ deletedByUser           | String | Yes | Id of the user who deleted the project
 <tr>
 <td>limit</td>
 <td>100</td>
-<td>Maximum number of items to return. Maximum 500</td>
+<td>Number of items per page. Maximum 500</td>
+</tr>
+<tr>
+<td>page</td>
+<td>1</td>
+<td>Page number. See &#39;Pagination&#39;</td>
 </tr>
 <tr>
 <td>sortBy</td>
@@ -15835,6 +16896,8 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"55782f0382da2f8544689751"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-08T14:45:42.546Z"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-09T17:02:45.640Z"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Audi Q8"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"registrationNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ABC123"</span><span class="p">,</span><span class="w">
       </span><span class="s2">"isActive"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
@@ -15857,6 +16920,16 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <th>Description</th>
 </tr>
 </thead><tbody>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, vehicles that have been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
+</tr>
 <tr>
 <td>sortBy</td>
 <td></td>
@@ -15908,6 +16981,8 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
     </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"55782f0382da2f8544689751"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-07T13:20:04.346Z"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016-06-08T15:37:07.440Z"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Audi Q8"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"registrationNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ABC123"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"isActive"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
@@ -16185,6 +17260,11 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"65a50f80d1e44854f9c54321"</span><span class="p">,</span><span class="w">
@@ -16502,7 +17582,12 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <tr>
 <td>lastModified</td>
 <td></td>
-<td>If specified, work orders that has been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP status 400</td>
+<td>If specified, work orders that has been modified since the specified timestamp will be included (compared with <code>updatedAt</code>). Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP status 400</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td></td>
+<td><code>first</code> to page with a cursor instead of <code>page</code>, then <code>meta.nextCursor</code> from the previous response. Can&#39;t be combined with <code>page</code>, <code>sortBy</code> or <code>sortDirection</code>. See <a href="#paging-with-a-cursor">Paging with a cursor</a></td>
 </tr>
 <tr>
 <td>limit</td>
@@ -16516,7 +17601,7 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 </tr>
 <tr>
 <td>sortBy</td>
-<td>modifiedDate</td>
+<td>modifiedDate (<code>updatedAt</code> with <code>lastModified</code>)</td>
 <td>If specified, a sort will be made on the specified parameter</td>
 </tr>
 <tr>
@@ -16639,6 +17724,11 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"58263d936a17605a25689741"</span><span class="p">,</span><span class="w">
@@ -16702,6 +17792,11 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5df3a401a1b2c3d4e5001245"</span><span class="p">,</span><span class="w">
@@ -16747,6 +17842,11 @@ deletedByUser      | String   | Yes | Id of the user who made the delete
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
     </span><span class="p">{</span><span class="w">
       </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"582f7caba1b2c3d4e5001187"</span><span class="p">,</span><span class="w">
@@ -17377,6 +18477,11 @@ deletedByUser    | String | Yes | Id of the user who deleted the work order
 <p>The above command returns JSON structured like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+  </span><span class="s2">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="s2">"totalResources"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w">
+  </span><span class="p">},</span><span class="w">
   </span><span class="s2">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
       </span><span class="p">{</span><span class="w">
         </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"512406df88a296a124000106"</span><span class="p">,</span><span class="w">
@@ -17467,6 +18572,22 @@ deletedByUser    | String | Yes | Id of the user who deleted the work order
 <p>This endpoint retrieves work schedules.</p>
 <h3 id='http-request'>HTTP Request</h3>
 <p><code>GET https://app.seventime.se/api/2/workSchedules</code></p>
+<h3 id='query-parameters'>Query Parameters</h3>
+<p>E.g. <code>https://app.seventime.se/api/2/workSchedules?lastModified=2026-11-01</code></p>
+
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>lastModified</td>
+<td></td>
+<td>If specified, work schedules that have been modified since the specified timestamp will be included. Accepted formats: &#39;YYYY-MM-DD&#39;, &#39;YYYY-MM-DD HH:MM&#39;, &#39;YYYY-MM-DD HH:MM:SS&#39;, &#39;YYYY-MM-DDTHH:MM&#39;, &#39;YYYY-MM-DDTHH:MM:SS&#39;. An invalid value returns HTTP 400</td>
+</tr>
+</tbody></table>
 
 <p><hr>  </p>
 
@@ -19090,6 +20211,63 @@ A timer cannot be started for a user that already has an active timer.
   </tr>
 </table>
 </details></li>
+</ul>
+<h1 id='changelog'>Changelog</h1>
+<p>This section lists the changes in the API that can affect an integration, newest first. Changes marked <strong>Breaking</strong> may require changes in an integration that already uses the endpoint.</p>
+<h2 id='november-2026'>November 2026</h2><h3 id='added'>Added</h3>
+<ul>
+<li><a href="#create-an-expense">Create an Expense</a>, <a href="#update-an-expense">Update an Expense</a> and the rows of <a href="#create-an-invoice">invoices</a>: wholesale articles from the shared catalog are accepted as <code>expenseItem</code>. Earlier, an expense returned HTTP 400 <code>Expense item: &lt;id&gt; not found</code>.</li>
+<li><a href="#create-a-quote">Create a Quote</a>: create a quote or an opportunity from a quote template, with rows in the template&#39;s first price table. The rows get their prices, and the quote its totals, as when the quote is created in Seven Time.</li>
+<li>Paging with a cursor on the lists of contact persons, customers, departments, distributors, driver journals, expense items, expenses, invoices, machine time logs, machines, object items, price lists, projects, purchase orders, quotes, supplement orders, supplier invoices, tasks, time logs, timers, users, vehicles and work orders: the parameter <code>cursor</code> and <code>meta.nextCursor</code>, to fetch all records, or all records changed since <code>lastModified</code>, without slow deep pages. See <a href="#paging-with-a-cursor">Paging with a cursor</a>.</li>
+<li><a href="#get-deleted-time-logs">Get Deleted Time Logs</a> and <a href="#get-deleted-expenses">Get Deleted Expenses</a>: the ids of time logs and expenses deleted since a point in time, so that an integration can sync without fetching all records. Deletions made before the November 2026 release may be missing.</li>
+<li><a href="#get-invoices">Get Invoices</a>, <a href="#get-users">Get Users</a>, <a href="#get-work-schedules">Get Work schedules</a>, <a href="#get-contact-persons">Get Contact Persons</a>, <a href="#get-departments">Get Departments</a>, <a href="#get-price-lists">Get price lists</a>, <a href="#get-distributors">Get Distributors</a>, <a href="#get-machines">Get Machines</a>, <a href="#get-vehicles">Get Vehicles</a>, <a href="#get-supplement-orders">Get Supplement Orders</a>, <a href="#get-purchase-orders">Get Purchase Orders</a>, <a href="#get-machine-time-logs">Get Machine Time Logs</a>, <a href="#get-driver-journals">Get Driver Journals</a>, <a href="#get-tasks">Get Tasks</a>, <a href="#get-active-timers">Get Active Timers</a> and <a href="#get-documents">Get Documents</a> (with <code>documentListId</code>): the parameter <code>lastModified</code>, to only get the records that have changed since your last call. Invoices, contact persons, departments, price lists, distributors, machines, vehicles, supplement orders, purchase orders, machine time logs, driver journals, tasks, timers and documents in the document archive also contain the fields <code>createdAt</code> and <code>updatedAt</code>. <code>updatedAt</code> is set by the server every time a record is saved.</li>
+<li><a href="#get-quotes">Get Quotes</a>: the parameters <code>lastModified</code> and <code>include</code>, and the field <code>updatedAt</code> on quotes. Use <code>include</code> to only get the quote head and the parts you need, and <code>lastModified</code> to only get the quotes that have changed since your last call.</li>
+<li><a href="#get-supplement-orders">Get Supplement Orders</a>: <code>project</code> is no longer required. Without it, all supplement orders of the account are listed. The <code>meta</code> property also contains <code>totalResourcesIsExact</code>, <code>hasMore</code> and <code>nextPage</code>, and <code>totalResources</code> is capped at 2000, as for the other large lists.</li>
+<li>User roles, user salary types, user skills, user work types and <a href="#get-time-categories">time categories</a> are paged with <code>limit</code> and <code>page</code>, like the other lists. Earlier, <code>page</code> was ignored and every page returned the same results. See <a href="#pagination">Pagination</a>.</li>
+<li>All lists of types, tags and settings contain the <code>meta</code> property, except <a href="#get-statuses">Get Statuses</a>, which still returns an array.</li>
+</ul>
+<h3 id='changed'>Changed</h3>
+<ul>
+<li><a href="#get-customers">Get Customers</a>, <a href="#get-projects">Get Projects</a> and <a href="#get-work-orders">Get Work Orders</a>: <code>lastModified</code> and the cursor compare with <code>updatedAt</code>, which the server sets on every change, instead of <code>modifiedDate</code>, which some changes did not update. A call with <code>lastModified</code> can return more records than before: those changes were missed earlier. Work orders without <code>modifiedDate</code> are also included now, and with <code>lastModified</code> but without <code>sortBy</code> work orders are sorted on <code>updatedAt</code>.</li>
+<li><strong>Breaking:</strong> The lists that support a cursor return HTTP 400 for a page that starts after the first 10 000 results when <code>sortBy</code> is a field other than <code>_id</code>, <code>updatedAt</code>, <code>modifiedDate</code>, <code>createDate</code>, <code>timestamp</code> or the list&#39;s default sort field. Such deep pages were sorted in memory and could fail with HTTP 500 on large accounts. Sort on one of those fields, use <code>lastModified</code>, or page with a cursor. Without <code>sortBy</code> nothing changes. See <a href="#pagination">Pagination</a>.</li>
+<li><strong>Breaking:</strong> The lists of types, tags and settings that are not limited (e.g. project statuses, work order types, result units, documents, custom fields and webhook subscriptions) return all results on page 1 and an empty <code>data</code> array on page 2 and later. Earlier, every page returned all results, so a client that paged until it got no results never stopped. See <a href="#pagination">Pagination</a>.</li>
+<li><strong>Breaking:</strong> Project tags, invoice tags and work order tags return <code>{&quot;data&quot;: [], &quot;meta&quot;: {...}}</code> when the account has no tags. Earlier, project tags and invoice tags returned an empty array, and work order tags an empty tag object.</li>
+<li><code>sortBy</code> on user roles, user salary types, user skills, user work types and time categories replaces the default sort, as on the other lists. Earlier, it only decided the order between results with the same name. User roles are sorted by name by default, and can also be sorted on <code>userRoleId</code> and <code>userRoleName</code>. User skills are sorted by name by default. Earlier, they were returned in the order they were created.</li>
+<li><a href="#update-a-time-log">Update a Time Log</a> of machine time without <code>isMachineTime</code>: an update that sends nothing the price depends on (e.g. only <code>description</code>) keeps the stored <code>price</code> and <code>pricePerHour</code>. Earlier, a minimum charge of 5 000 could become 4 999.99 (the invoiceable time times the rounded price per hour). An update that sends e.g. <code>time</code>, <code>timestamp</code>, <code>pricePerHour</code>, <code>machine</code> or the project is priced as before. Send <code>isMachineTime: true</code> and <code>machine</code> to have the machine price it.</li>
+<li>Invoiceable machine time on time logs and machine time logs: an <code>invoiceableTime</code> of 0 is saved as the time when the machine prices it, as the price of a machine priced per hour already was. Earlier, a minimum charge got <code>pricePerHour</code> 0. To not charge for machine time, set <code>isInvoiceable</code> to <code>false</code>.</li>
+<li>A missing <code>Client-Secret</code> header returns HTTP 401 instead of HTTP 500. See <a href="#header-fields">Header fields</a>.</li>
+</ul>
+<h3 id='fixed'>Fixed</h3>
+<ul>
+<li><a href="#update-a-time-log">Update a Time Log</a> with <code>isMachineTime</code> and <code>machine</code> but without <code>machineTimeSupplements</code> or <code>machineTimePrices</code>: the stored supplements and rows are used. Earlier, the request got no answer.</li>
+<li><a href="#update-a-work-order">Update a Work order</a>: a work order without <code>statusRef</code> (e.g. one created through the API) has the status of its <code>status</code> number, so a change of status sets the start and end dates as the work order settings say. Earlier, the dates were not set.</li>
+<li><a href="#update-an-invoice">Update an Invoice</a> and <a href="#update-a-supplier-invoice">Update a Supplier Invoice</a>: <code>createdAt</code> and <code>updatedAt</code> in the request are ignored, and <code>updatedAt</code> is set by the server. Earlier, <code>createdAt</code> set to <code>null</code> or an empty string returned HTTP 500.</li>
+</ul>
+<h2 id='october-2026'>October 2026</h2>
+<p>Released on 30 October 2026.</p>
+<h3 id='added-2'>Added</h3>
+<ul>
+<li><a href="#object-items">Object Items</a>: endpoints to list, get, create and update object items, <a href="#get-object-item-documents">Get Object Item Documents</a>, <a href="#available-events">webhook events</a> for object items and their documents, and Zapier triggers for object items.</li>
+<li><a href="#create-an-invoice">Create an Invoice</a> and <a href="#update-an-invoice">Update an Invoice</a>: the delivery date <code>actualDeliveryDate</code>. If it is not specified on a new invoice for a work order, it can be set from the date the work order was completed (an invoice setting in Seven Time).</li>
+<li><a href="#update-an-invoice">Update an Invoice</a>: version control with <code>__v</code>. If the invoice has been modified since it was fetched, the update is rejected with HTTP 409.</li>
+<li><a href="#create-a-customer">Create a Customer</a>: <code>expenseDiscountWholeSale</code>, <code>expenseWholeSaleProfitMargin</code> and <code>expenseUseArticleNumberProfitMargin</code>, for discounts and markups on wholesale articles, including markup on purchase price per article number.</li>
+<li><a href="#get-supplier-invoices">Get supplier invoices</a>: the parameter <code>includeDistributed</code>. Together with <code>project</code>, it also includes supplier invoices that are distributed on several projects with a row on the project.</li>
+</ul>
+<h3 id='changed-2'>Changed</h3>
+<ul>
+<li><strong>Breaking:</strong> <a href="#create-an-invoice">Create an Invoice</a> and <a href="#update-an-invoice">Update an Invoice</a> return HTTP 400 instead of HTTP 500 for validation errors, e.g. an id that is not found or an invalid value. HTTP 500 is only returned for server errors.</li>
+<li><strong>Breaking:</strong> Time logs and machine time logs that are attested (<code>status</code> 3) cannot be updated or deleted, and <code>status</code> can only be changed between 1 (new) and 2 (finished). On time logs, <code>isAbsence</code> cannot be changed, and <code>attestedBy</code> and <code>attestItem</code> are ignored. See <a href="#update-a-time-log">Update a Time Log</a> and <a href="#update-a-machine-time-log">Update a Machine Time Log</a>.</li>
+<li><strong>Breaking:</strong> Webhook subscriptions: a new <code>targetUrl</code> must start with <code>https://</code> and must not point to localhost or a private network address. A company can have at most 100 active subscriptions. Redirects are not followed, and no requests are sent while the API key that created the subscription is deactivated or deleted. Subscriptions created before October 2026 may still use <code>http://</code>. See <a href="#webhook-requests">Webhook requests</a> and <a href="#create-a-webhook-subscription">Create a Webhook Subscription</a>.</li>
+<li><a href="#create-a-user">Create a User</a>: a <code>userRoleId</code> that is not one of the ids from <a href="#get-user-roles">Get User Roles</a> returns HTTP 400.</li>
+<li><a href="#get-statuses">Get Statuses</a>: <code>entityType</code> must be 200, 300, 500, 4200 or 4400. Another value returns HTTP 400.</li>
+<li>A <code>limit</code> that is not a number gives the default limit (100). Earlier, all results were returned. See <a href="#pagination">Pagination</a>.</li>
+<li>Requests with an OAuth access token (e.g. through the Seven Time MCP server) follow the connected user&#39;s permissions as in Seven Time, also for other users&#39; time logs, absence, timers, tasks and documents. A user without the permission to see financial information doesn&#39;t get prices, costs or amounts. API keys are not affected. See <a href="#authentication">Authentication</a>.</li>
+<li><a href="#create-a-time-log">Create a Time Log</a>: if <code>customer</code> is not specified, the time log gets the customer of the project when Seven Time is set to have a dependency between customer and project.</li>
+</ul>
+<h3 id='fixed-2'>Fixed</h3>
+<ul>
+<li><a href="#create-a-time-log">Create a Time Log</a> and <a href="#update-a-time-log">Update a Time Log</a>: <code>price</code> is calculated from the price per hour and the time (or the invoiceable time). Earlier, <code>price</code> could be wrong when <code>pricePerHour</code> was specified. A specified <code>pricePerHour</code> is used as it is, also 0, and a value that is not a number returns HTTP 400. A time log that is not invoiceable gets the invoiceable time 0 and the price 0.</li>
+<li>Supplier invoices: the <code>path</code> of a document is a download URL that is valid for one hour. Earlier, it was an internal path that returned HTTP 403. The internal path is in <code>realPath</code>.</li>
 </ul>
 
       </div>
