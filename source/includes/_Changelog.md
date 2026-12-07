@@ -2,6 +2,12 @@
 
 This section lists the changes in the API that can affect an integration, newest first. Changes marked **Breaking** may require changes in an integration that already uses the endpoint.
 
+## December 2026
+
+### Changed
+
+* **Breaking:** [Stop a Timer](#stop-a-timer): in the returned time log, `user`, `customer`, `project`, `workOrder` and `timeCategory` only contain their id, name and number (`user`: `_id`, `firstName`, `lastName`, `department`, `departmentName`; `customer`: `_id`, `name`, `customerNumber`; `project`: `_id`, `name`, `projectNumber`; `workOrder`: `_id`, `title`, `workOrderNumber`; `timeCategory`: `_id`, `name`). Earlier, they contained the whole records, e.g. the user's personal identity number. Fetch the record by its id if you need more fields.
+
 ## November 2026
 
 ### Added

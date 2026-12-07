@@ -219,7 +219,15 @@ request.post(options, function (error, response, body) {
 "Timer stopped and time log created: _id: 51203146506d961c35798485"
 ```
 
-This endpoint stops a timer and returns the created time log
+This endpoint stops a timer and returns the created time log. The time log's `user`, `customer`, `project`, `workOrder` and `timeCategory` are objects with only these fields:
+
+Field | Fields in the answer
+--------- | -----------
+user         | `_id`, `firstName`, `lastName`, `department`, `departmentName`
+customer     | `_id`, `name`, `customerNumber`
+project      | `_id`, `name`, `projectNumber`
+workOrder    | `_id`, `title`, `workOrderNumber`
+timeCategory | `_id`, `name`
 
 ### HTTP Request
 
