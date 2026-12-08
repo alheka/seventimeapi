@@ -64,6 +64,8 @@ request(options, function(error, response, body) {
         "apartmentNumber": "",
         "maxDeductionAmount": 100000,
         "personalNumber": "",
+        "hiredSubcontractors": false,
+        "hiredStaffingCompanies": false,
         "deductionDistribution": [
           {
             "_id": "5fae99b0a1b2c3d4e5001077",
@@ -286,6 +288,8 @@ request(options, function(error, response, body) {
       "apartmentNumber": "",
       "maxDeductionAmount": 100000,
       "personalNumber": "",
+      "hiredSubcontractors": false,
+      "hiredStaffingCompanies": false,
       "deductionDistribution": [
         {
           "_id": "5fae99b0a1b2c3d4e5001092",
@@ -647,7 +651,7 @@ ourReference        | String | No | Id of the user that will be set as our refer
 deliveryAddress     | Object | No | Contains attributes for delivery address. See below for details
 workOrder           | String | No | Id of the work order. The work order must belong to the specified customer, and to the specified project if project is specified. If actualDeliveryDate is not specified and "Get the delivery date from the work order's completion date" is enabled in the invoice settings, the delivery date is set to the date the work order was completed
 resultUnit          | String | No | Id of the result unit
-invoiceType         | Number | No | Type of invoice. 0 for Normal, 1 for ROT, 2 for RUT and 3 for construction
+invoiceType         | Number | No | Type of invoice. 0 for Normal, 1 for ROT, 2 for RUT, 3 for construction and 4 for green technology
 houseProperties     | Object | No* | *Required if invoiceType is set to 1 or 2. See below for details
 priceList           | String | No | Id of the price list to be used. If specified, prices from the price list will be used for invoice items
 multipleTaxesOnRows | Boolean | No | Should it be possible to set different taxes on invoice items? If set to false, all invoice items will use the same tax percent
@@ -682,6 +686,8 @@ propertyDescription         | String | No* | *Required if typeOfProperty is set 
 housingSocietyNumber        | String | No* | *Required if typeOfProperty is set to 2
 apartmentNumber             | String | No* | *Required if typeOfProperty is set to 2
 deductionDistribution       | Array | No | Contains attributes for deduction distribution. See below for details
+hiredSubcontractors         | Boolean | No | Whether subcontractors were hired for the work (`true` or `false`). Required by Skatteverket in the payment request from 2027-01-01: the house work file can't be created for an invoice without the answer. When not given (or `null`), a new invoice gets the default answer of the invoice settings, and an update keeps the stored answer. Also for green technology invoices (invoiceType 4)
+hiredStaffingCompanies      | Boolean | No | Whether staffing companies were hired for the work (`true` or `false`). Required and handled as hiredSubcontractors
 
 **Deduction distribution for ROT/RUT invoices**
 
@@ -879,6 +885,7 @@ multipleTaxesOnRows     | Boolean| No  | Should it be possible to use different 
 taxPercent              | Number | No* | Tax rate on invoice rows *Required if 'multipleTaxesOnRows' is false.
 invoiceItems            | Array  | No  | Array containing the invoice items. Replaces the existing invoice items. See the section 'Create an Invoice' for more information about these items
 actualDeliveryDate      | String | No  | Delivery date in the format YYYY-MM-DD. Send null or an empty string to remove the delivery date. If the field is not sent, the existing delivery date is kept
+houseProperties         | Object | No* | Replaces the stored houseProperties. *Required if invoiceType is set to 1 or 2, unless it only contains `hiredSubcontractors` and/or `hiredStaffingCompanies`: then only those answers are changed and the rest of the stored houseProperties is kept. Sent without the answers, the stored answers are kept
 invoiceStatus           | Number | No  | Invoice status. 1 for 'Draft', 2 for 'Sent', 3 for 'Paid' and 4 for 'Obliterated'. Note that changing the status to 'Sent' will not send the invoice, this will mark the invoice as sent and give the invoice a number. It is only possible to set the status to 'Paid' or 'Obliterated' on a sent invoice.
 
 <aside class="notice">

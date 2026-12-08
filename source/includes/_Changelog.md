@@ -4,6 +4,11 @@ This section lists the changes in the API that can affect an integration, newest
 
 ## December 2026
 
+### Added
+
+* [Create an Invoice](#create-an-invoice), [Update an Invoice](#update-an-invoice) and [Get Invoices](#get-invoices): `houseProperties.hiredSubcontractors` and `houseProperties.hiredStaffingCompanies`, whether subcontractors and staffing companies were hired for a ROT, RUT or green technology job. Skatteverket requires the answers in the payment request from 2027-01-01. A new invoice without them gets the default answers of the invoice settings, and an update that sends `houseProperties` without them keeps the stored answers. An update whose `houseProperties` only contains the answers changes only them. Any value other than `true` or `false` returns HTTP 400.
+* [Update an Invoice](#update-an-invoice): `invoiceType` 4 (green technology) is accepted, as in Create an Invoice. Earlier it returned HTTP 400.
+
 ### Changed
 
 * **Breaking:** [Stop a Timer](#stop-a-timer): in the returned time log, `user`, `customer`, `project`, `workOrder` and `timeCategory` only contain their id, name and number (`user`: `_id`, `firstName`, `lastName`, `department`, `departmentName`; `customer`: `_id`, `name`, `customerNumber`; `project`: `_id`, `name`, `projectNumber`; `workOrder`: `_id`, `title`, `workOrderNumber`; `timeCategory`: `_id`, `name`). Earlier, they contained the whole records, e.g. the user's personal identity number. Fetch the record by its id if you need more fields.
