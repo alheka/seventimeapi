@@ -13,6 +13,10 @@ This section lists the changes in the API that can affect an integration, newest
 
 * **Breaking:** [Stop a Timer](#stop-a-timer): in the returned time log, `user`, `customer`, `project`, `workOrder` and `timeCategory` only contain their id, name and number (`user`: `_id`, `firstName`, `lastName`, `department`, `departmentName`; `customer`: `_id`, `name`, `customerNumber`; `project`: `_id`, `name`, `projectNumber`; `workOrder`: `_id`, `title`, `workOrderNumber`; `timeCategory`: `_id`, `name`). Earlier, they contained the whole records, e.g. the user's personal identity number. Fetch the record by its id if you need more fields.
 
+### Fixed
+
+* [Update a Distributor](#update-a-distributor): `name` can be left out, and the current name is kept. Earlier, a request without `name` returned HTTP 500. An empty `name`, `null` or a value that is not text returns HTTP 400. Earlier, an empty name was saved.
+
 ## November 2026
 
 ### Added

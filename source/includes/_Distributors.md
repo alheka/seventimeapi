@@ -453,9 +453,9 @@ This endpoint updates a distributor
 `PUT https://app.seventime.se/api/2/distributors/`
 
 ### PUT Parameters
-The table below shows the required fields. Other available fields can be found in the section 'Create a Distributor'.
+The table below shows the required fields, and `name`, which is required when a distributor is created. Other available fields can be found in the section 'Create a Distributor'.
 
 Parameter | Type | Required? | Description
 --------- | ----------- | ----------- | -----------
 _id             | String | Yes | Id of the distributor
-name            | String | Yes | Name of the distributor. Must not be used by another distributor (case insensitive)
+name            | String | No  | Name of the distributor. Must not be used by another distributor (case insensitive) and cannot be empty. If not specified, the current name is kept
