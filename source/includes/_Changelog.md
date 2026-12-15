@@ -8,6 +8,7 @@ This section lists the changes in the API that can affect an integration, newest
 
 * [Create an Invoice](#create-an-invoice), [Update an Invoice](#update-an-invoice) and [Get Invoices](#get-invoices): `houseProperties.hiredSubcontractors` and `houseProperties.hiredStaffingCompanies`, whether subcontractors and staffing companies were hired for a ROT, RUT or green technology job. Skatteverket requires the answers in the payment request from 2027-01-01. A new invoice without them gets the default answers of the invoice settings, and an update that sends `houseProperties` without them keeps the stored answers. An update whose `houseProperties` only contains the answers changes only them. Any value other than `true` or `false` returns HTTP 400.
 * [Update an Invoice](#update-an-invoice): `invoiceType` 4 (green technology) is accepted, as in Create an Invoice. Earlier it returned HTTP 400.
+* [Create a Quote](#create-a-quote): ROT, RUT and green technology quotes (`quoteType` 1, 2 and 4), with `houseProperties` and the rows' `houseWorkTypeOfWork` and `houseWorkFlag`. The quote gets the customer's property and persons and the deduction as in Seven Time. The type is not chosen from the customer: a request without `quoteType` still creates a normal quote. Earlier, `quoteType` other than 0 returned HTTP 400.
 
 ### Changed
 
@@ -15,6 +16,7 @@ This section lists the changes in the API that can affect an integration, newest
 
 ### Fixed
 
+* [Create a Quote](#create-a-quote): with one VAT rate on the rows and prices shown incl. VAT (e.g. for a private customer), every row that is not tax free gets the price table's VAT rate, also the template's own rows, as in Seven Time. Earlier, the rows kept their own rates.
 * [Update a Distributor](#update-a-distributor): `name` can be left out, and the current name is kept. Earlier, a request without `name` returned HTTP 500. An empty `name`, `null` or a value that is not text returns HTTP 400. Earlier, an empty name was saved.
 
 ## November 2026
