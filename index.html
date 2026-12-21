@@ -827,6 +827,9 @@
             <a href="#changelog" class="toc-h1 toc-link" data-title="Changelog">Changelog</a>
               <ul class="toc-list-h2">
                   <li>
+                    <a href="#december-2026" class="toc-h2 toc-link" data-title="December 2026">December 2026</a>
+                  </li>
+                  <li>
                     <a href="#november-2026" class="toc-h2 toc-link" data-title="November 2026">November 2026</a>
                   </li>
                   <li>
@@ -3913,7 +3916,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <h3 id='http-request-5'>HTTP Request</h3>
 <p><code>PUT https://app.seventime.se/api/2/distributors/</code></p>
 <h3 id='put-parameters'>PUT Parameters</h3>
-<p>The table below shows the required fields. Other available fields can be found in the section &#39;Create a Distributor&#39;.</p>
+<p>The table below shows the required fields, and <code>name</code>, which is required when a distributor is created. Other available fields can be found in the section &#39;Create a Distributor&#39;.</p>
 
 <table><thead>
 <tr>
@@ -3932,8 +3935,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <tr>
 <td>name</td>
 <td>String</td>
-<td>Yes</td>
-<td>Name of the distributor. Must not be used by another distributor (case insensitive)</td>
+<td>No</td>
+<td>Name of the distributor. Must not be used by another distributor (case insensitive) and cannot be empty. If not specified, the current name is kept</td>
 </tr>
 </tbody></table>
 <h1 id='documents'>Documents</h1><h2 id='get-documents'>Get Documents</h2>
@@ -6282,6 +6285,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
         </span><span class="s2">"apartmentNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
         </span><span class="s2">"maxDeductionAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span><span class="p">,</span><span class="w">
         </span><span class="s2">"personalNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"hiredSubcontractors"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"hiredStaffingCompanies"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
         </span><span class="s2">"deductionDistribution"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
           </span><span class="p">{</span><span class="w">
             </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fae99b0a1b2c3d4e5001077"</span><span class="p">,</span><span class="w">
@@ -6548,6 +6553,8 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
       </span><span class="s2">"apartmentNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
       </span><span class="s2">"maxDeductionAmount"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span><span class="p">,</span><span class="w">
       </span><span class="s2">"personalNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"hiredSubcontractors"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"hiredStaffingCompanies"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
       </span><span class="s2">"deductionDistribution"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
         </span><span class="p">{</span><span class="w">
           </span><span class="s2">"_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5fae99b0a1b2c3d4e5001092"</span><span class="p">,</span><span class="w">
@@ -6973,7 +6980,7 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>invoiceType</td>
 <td>Number</td>
 <td>No</td>
-<td>Type of invoice. 0 for Normal, 1 for ROT, 2 for RUT and 3 for construction</td>
+<td>Type of invoice. 0 for Normal, 1 for ROT, 2 for RUT, 3 for construction and 4 for green technology</td>
 </tr>
 <tr>
 <td>houseProperties</td>
@@ -7136,6 +7143,18 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>Array</td>
 <td>No</td>
 <td>Contains attributes for deduction distribution. See below for details</td>
+</tr>
+<tr>
+<td>hiredSubcontractors</td>
+<td>Boolean</td>
+<td>No</td>
+<td>Whether subcontractors were hired for the work (<code>true</code> or <code>false</code>). Required by Skatteverket in the payment request from 2027-01-01: the house work file can&#39;t be created for an invoice without the answer. When not given (or <code>null</code>), a new invoice gets the default answer of the invoice settings, and an update keeps the stored answer. Also for green technology invoices (invoiceType 4)</td>
+</tr>
+<tr>
+<td>hiredStaffingCompanies</td>
+<td>Boolean</td>
+<td>No</td>
+<td>Whether staffing companies were hired for the work (<code>true</code> or <code>false</code>). Required and handled as hiredSubcontractors</td>
 </tr>
 </tbody></table>
 
@@ -7586,6 +7605,12 @@ deletedByUser       | String | Yes | Id of the user who deleted the customer
 <td>String</td>
 <td>No</td>
 <td>Delivery date in the format YYYY-MM-DD. Send null or an empty string to remove the delivery date. If the field is not sent, the existing delivery date is kept</td>
+</tr>
+<tr>
+<td>houseProperties</td>
+<td>Object</td>
+<td>No*</td>
+<td>Replaces the stored houseProperties. *Required if invoiceType is set to 1 or 2, unless it only contains <code>hiredSubcontractors</code> and/or <code>hiredStaffingCompanies</code>: then only those answers are changed and the rest of the stored houseProperties is kept. Sent without the answers, the stored answers are kept</td>
 </tr>
 <tr>
 <td>invoiceStatus</td>
@@ -12376,11 +12401,12 @@ To keep the responses small, use <code>include</code> to only get the quote head
 <li>The rows in <code>invoiceItems</code> are added to the template&#39;s first price table, after any rows the template already has. A row gets the same name, unit, VAT rate, cost and price as when the article, time category or machine is chosen on a new row in Seven Time, from the customer&#39;s price lists, the project&#39;s prices, discounts and markups. Values specified on the row replace the calculated ones.</li>
 <li>If the article is a bundle, its articles are added as rows after it, as in Seven Time. They are hidden on the quote if the bundle is set to not show its articles.</li>
 <li>The totals of the price tables and the quote are calculated.</li>
+<li>A ROT, RUT or green technology quote (<code>quoteType</code> 1, 2 or 4) gets the customer&#39;s property (ROT and green technology) and persons for the deduction, unless <code>houseProperties</code> specifies them, and the template&#39;s text for the quote type with its variables (the deduction, the property and the personal identity numbers). The deduction of each price table and of the quote (<code>houseDeductionBasisAmount</code>, <code>houseDeductionAmount</code>) is calculated as in Seven Time and subtracted from <code>totalAmountInclTax</code>. The quote type is not chosen from the customer: without <code>quoteType</code> a normal quote is created.</li>
 </ul>
 
 <p>The webhook event <code>quote.created</code> is sent, and the seller (<code>salesAgent</code>) is notified as in Seven Time. The created quote is returned directly (not wrapped in a <code>data</code> property), with the same fields as <a href="#get-a-specific-quote">Get a specific Quote</a>.</p>
 
-<p>Only drafts, opportunities and normal quotes can be created. ROT, RUT and green deduction quotes can&#39;t be created through the API yet.</p>
+<p>Only drafts and opportunities can be created, of the types normal, ROT, RUT and green technology.</p>
 
 <p>Validation errors (e.g. a missing required field, an id that is not found or an invalid value) return HTTP 400 with a descriptive <code>errorMessage</code>, and nothing is created. HTTP 500 is only returned for server errors.</p>
 
@@ -12424,7 +12450,13 @@ To keep the responses small, use <code>include</code> to only get the quote head
 <td>quoteType</td>
 <td>Number</td>
 <td>No</td>
-<td>Type of quote. Only 0 (Normal) can be created</td>
+<td>Type of quote: 0 (Normal), 1 (ROT), 2 (RUT) or 4 (Green technology). ROT, RUT and green technology must be enabled in the quote settings. If not specified, this will be set to 0</td>
+</tr>
+<tr>
+<td>houseProperties</td>
+<td>Object</td>
+<td>No</td>
+<td>For quoteType 1, 2 and 4: the property and the persons of the deduction. See below for details. Can&#39;t be specified for other quote types</td>
 </tr>
 <tr>
 <td>language</td>
@@ -12620,6 +12652,18 @@ To keep the responses small, use <code>include</code> to only get the quote head
 <td>No</td>
 <td>Tax percent of the item, between 0 and 100. Only used if the template has different taxes on the rows. If not specified, the tax percent of the expense item or the price table is used</td>
 </tr>
+<tr>
+<td>houseWorkTypeOfWork</td>
+<td>Number</td>
+<td>No</td>
+<td>For quoteType 1, 2 and 4: the type of work of the row, see below. Must be a type of work for the quote type, or 0 for none. If not specified, an expense row gets the expense item&#39;s type of work when it is one of the quote type&#39;s, other rows none</td>
+</tr>
+<tr>
+<td>houseWorkFlag</td>
+<td>Boolean</td>
+<td>No</td>
+<td>For quoteType 1, 2 and 4: whether the row is work cost (true) or material (false). The deduction is calculated from the work cost rows with a type of work. If not specified, a timelog row with a type of work other than 5000 (Other cost) is work cost and other rows are not. For green technology the type of work decides</td>
+</tr>
 </tbody></table>
 
 <p><strong>Item types</strong></p>
@@ -12653,6 +12697,254 @@ To keep the responses small, use <code>include</code> to only get the quote head
 <tr>
 <td>blank</td>
 <td>Blank row</td>
+</tr>
+</tbody></table>
+
+<p><strong>Attributes for houseProperties</strong></p>
+
+<p>Each attribute that is specified replaces the customer&#39;s value. The property is not required, as in Seven Time.</p>
+
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>typeOfProperty</td>
+<td>Number</td>
+<td>No</td>
+<td>1 for Property and 2 for Condominium (bostadsrätt). If not specified, the customer&#39;s is used for ROT and green technology</td>
+</tr>
+<tr>
+<td>propertyDescription</td>
+<td>String</td>
+<td>No</td>
+<td>The property designation (fastighetsbeteckning), for typeOfProperty 1</td>
+</tr>
+<tr>
+<td>housingSocietyNumber</td>
+<td>String</td>
+<td>No</td>
+<td>The organization number of the housing association, for typeOfProperty 2</td>
+</tr>
+<tr>
+<td>apartmentNumber</td>
+<td>String</td>
+<td>No</td>
+<td>The apartment number, for typeOfProperty 2</td>
+</tr>
+<tr>
+<td>deductionDistribution</td>
+<td>Array</td>
+<td>No</td>
+<td>The persons of the deduction, see below. Replaces the customer&#39;s persons</td>
+</tr>
+<tr>
+<td>maxDeductionAmount</td>
+<td>Number</td>
+<td>No</td>
+<td>The maximum deduction. If not specified, this will be set to 50 000 (ROT and green technology) or 75 000 (RUT) for each person</td>
+</tr>
+<tr>
+<td>deductionPercentForROT</td>
+<td>Number</td>
+<td>No</td>
+<td>The ROT deduction in percent: 30 or 50. If not specified, the default of the quote settings is used</td>
+</tr>
+<tr>
+<td>deductionPercentForSolarcells</td>
+<td>Number</td>
+<td>No</td>
+<td>The deduction for solar cells in percent: 15 or 20. If not specified, the default of the quote settings is used</td>
+</tr>
+</tbody></table>
+
+<p><strong>Attributes for houseProperties.deductionDistribution</strong></p>
+
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>personalNumber</td>
+<td>String</td>
+<td>Yes</td>
+<td>The person&#39;s personal identity number. A masked number (ending with ****) is not accepted</td>
+</tr>
+<tr>
+<td>userName</td>
+<td>String</td>
+<td>No</td>
+<td>The person&#39;s name</td>
+</tr>
+<tr>
+<td>distributionPercent</td>
+<td>Number</td>
+<td>No</td>
+<td>The person&#39;s share of the deduction in percent, between 0 and 100</td>
+</tr>
+</tbody></table>
+
+<p><strong>Types of work for ROT, RUT and green technology quotes</strong></p>
+
+<table><thead>
+<tr>
+<th>Code</th>
+<th>Quote type</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>0</td>
+<td></td>
+<td>None</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ROT</td>
+<td>Construction</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ROT</td>
+<td>Electrical</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ROT</td>
+<td>Windows/Metal</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ROT</td>
+<td>Ground work</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ROT</td>
+<td>Brick work</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ROT</td>
+<td>Painting</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ROT</td>
+<td>Plumbing</td>
+</tr>
+<tr>
+<td>20</td>
+<td>ROT</td>
+<td>Heat pump 30%</td>
+</tr>
+<tr>
+<td>21</td>
+<td>ROT</td>
+<td>Heat pump 35%</td>
+</tr>
+<tr>
+<td>60</td>
+<td>ROT</td>
+<td>Wood boiler 28%</td>
+</tr>
+<tr>
+<td>61</td>
+<td>ROT</td>
+<td>Electric, gas, oil or pellet boiler 24%</td>
+</tr>
+<tr>
+<td>9</td>
+<td>RUT</td>
+<td>Cleaning</td>
+</tr>
+<tr>
+<td>10</td>
+<td>RUT</td>
+<td>Textile</td>
+</tr>
+<tr>
+<td>12</td>
+<td>RUT</td>
+<td>Snow removal</td>
+</tr>
+<tr>
+<td>13</td>
+<td>RUT</td>
+<td>Gardening</td>
+</tr>
+<tr>
+<td>14</td>
+<td>RUT</td>
+<td>Child care</td>
+</tr>
+<tr>
+<td>15</td>
+<td>RUT</td>
+<td>Personal care</td>
+</tr>
+<tr>
+<td>18</td>
+<td>RUT</td>
+<td>Moving services</td>
+</tr>
+<tr>
+<td>19</td>
+<td>RUT</td>
+<td>IT services</td>
+</tr>
+<tr>
+<td>22</td>
+<td>RUT</td>
+<td>Repair of appliances</td>
+</tr>
+<tr>
+<td>23</td>
+<td>RUT</td>
+<td>Home maintenance</td>
+</tr>
+<tr>
+<td>24</td>
+<td>RUT</td>
+<td>Furnishing</td>
+</tr>
+<tr>
+<td>25</td>
+<td>RUT</td>
+<td>Transport to sale 50%</td>
+</tr>
+<tr>
+<td>26</td>
+<td>RUT</td>
+<td>Washing at a laundry 50%</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Green technology</td>
+<td>Solar cells</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Green technology</td>
+<td>Storage of self-produced electricity</td>
+</tr>
+<tr>
+<td>52</td>
+<td>Green technology</td>
+<td>Charging station for electric vehicles</td>
+</tr>
+<tr>
+<td>5000</td>
+<td>ROT, RUT, Green technology</td>
+<td>Other cost</td>
 </tr>
 </tbody></table>
 <h1 id='result-units'>Result Units</h1><h2 id='get-result-units'>Get Result Units</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://app.seventime.se/api/2/resultUnits"</span> <span class="se">\</span>
@@ -15982,7 +16274,35 @@ To keep the responses small, use <code>include</code> to only get the quote head
 </span><span class="p">}</span><span class="w">
 </span><span class="s2">"Timer stopped and time log created: _id: 51203146506d961c35798485"</span><span class="w">
 </span></code></pre>
-<p>This endpoint stops a timer and returns the created time log</p>
+<p>This endpoint stops a timer and returns the created time log. The time log&#39;s <code>user</code>, <code>customer</code>, <code>project</code>, <code>workOrder</code> and <code>timeCategory</code> are objects with only these fields:</p>
+
+<table><thead>
+<tr>
+<th>Field</th>
+<th>Fields in the answer</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>user</td>
+<td><code>_id</code>, <code>firstName</code>, <code>lastName</code>, <code>department</code>, <code>departmentName</code></td>
+</tr>
+<tr>
+<td>customer</td>
+<td><code>_id</code>, <code>name</code>, <code>customerNumber</code></td>
+</tr>
+<tr>
+<td>project</td>
+<td><code>_id</code>, <code>name</code>, <code>projectNumber</code></td>
+</tr>
+<tr>
+<td>workOrder</td>
+<td><code>_id</code>, <code>title</code>, <code>workOrderNumber</code></td>
+</tr>
+<tr>
+<td>timeCategory</td>
+<td><code>_id</code>, <code>name</code></td>
+</tr>
+</tbody></table>
 <h3 id='http-request-3'>HTTP Request</h3>
 <p><code>POST https://app.seventime.se/api/2/stopTimer/</code></p>
 <h3 id='post-parameters-2'>POST Parameters</h3>
@@ -20214,7 +20534,22 @@ A timer cannot be started for a user that already has an active timer.
 </ul>
 <h1 id='changelog'>Changelog</h1>
 <p>This section lists the changes in the API that can affect an integration, newest first. Changes marked <strong>Breaking</strong> may require changes in an integration that already uses the endpoint.</p>
-<h2 id='november-2026'>November 2026</h2><h3 id='added'>Added</h3>
+<h2 id='december-2026'>December 2026</h2><h3 id='added'>Added</h3>
+<ul>
+<li><a href="#create-an-invoice">Create an Invoice</a>, <a href="#update-an-invoice">Update an Invoice</a> and <a href="#get-invoices">Get Invoices</a>: <code>houseProperties.hiredSubcontractors</code> and <code>houseProperties.hiredStaffingCompanies</code>, whether subcontractors and staffing companies were hired for a ROT, RUT or green technology job. Skatteverket requires the answers in the payment request from 2027-01-01. A new invoice without them gets the default answers of the invoice settings, and an update that sends <code>houseProperties</code> without them keeps the stored answers. An update whose <code>houseProperties</code> only contains the answers changes only them. Any value other than <code>true</code> or <code>false</code> returns HTTP 400.</li>
+<li><a href="#update-an-invoice">Update an Invoice</a>: <code>invoiceType</code> 4 (green technology) is accepted, as in Create an Invoice. Earlier it returned HTTP 400.</li>
+<li><a href="#create-a-quote">Create a Quote</a>: ROT, RUT and green technology quotes (<code>quoteType</code> 1, 2 and 4), with <code>houseProperties</code> and the rows&#39; <code>houseWorkTypeOfWork</code> and <code>houseWorkFlag</code>. The quote gets the customer&#39;s property and persons and the deduction as in Seven Time. The type is not chosen from the customer: a request without <code>quoteType</code> still creates a normal quote. Earlier, <code>quoteType</code> other than 0 returned HTTP 400.</li>
+</ul>
+<h3 id='changed'>Changed</h3>
+<ul>
+<li><strong>Breaking:</strong> <a href="#stop-a-timer">Stop a Timer</a>: in the returned time log, <code>user</code>, <code>customer</code>, <code>project</code>, <code>workOrder</code> and <code>timeCategory</code> only contain their id, name and number (<code>user</code>: <code>_id</code>, <code>firstName</code>, <code>lastName</code>, <code>department</code>, <code>departmentName</code>; <code>customer</code>: <code>_id</code>, <code>name</code>, <code>customerNumber</code>; <code>project</code>: <code>_id</code>, <code>name</code>, <code>projectNumber</code>; <code>workOrder</code>: <code>_id</code>, <code>title</code>, <code>workOrderNumber</code>; <code>timeCategory</code>: <code>_id</code>, <code>name</code>). Earlier, they contained the whole records, e.g. the user&#39;s personal identity number. Fetch the record by its id if you need more fields.</li>
+</ul>
+<h3 id='fixed'>Fixed</h3>
+<ul>
+<li><a href="#create-a-quote">Create a Quote</a>: with one VAT rate on the rows and prices shown incl. VAT (e.g. for a private customer), every row that is not tax free gets the price table&#39;s VAT rate, also the template&#39;s own rows, as in Seven Time. Earlier, the rows kept their own rates.</li>
+<li><a href="#update-a-distributor">Update a Distributor</a>: <code>name</code> can be left out, and the current name is kept. Earlier, a request without <code>name</code> returned HTTP 500. An empty <code>name</code>, <code>null</code> or a value that is not text returns HTTP 400. Earlier, an empty name was saved.</li>
+</ul>
+<h2 id='november-2026'>November 2026</h2><h3 id='added-2'>Added</h3>
 <ul>
 <li><a href="#create-an-expense">Create an Expense</a>, <a href="#update-an-expense">Update an Expense</a> and the rows of <a href="#create-an-invoice">invoices</a>: wholesale articles from the shared catalog are accepted as <code>expenseItem</code>. Earlier, an expense returned HTTP 400 <code>Expense item: &lt;id&gt; not found</code>.</li>
 <li><a href="#create-a-quote">Create a Quote</a>: create a quote or an opportunity from a quote template, with rows in the template&#39;s first price table. The rows get their prices, and the quote its totals, as when the quote is created in Seven Time.</li>
@@ -20226,7 +20561,7 @@ A timer cannot be started for a user that already has an active timer.
 <li>User roles, user salary types, user skills, user work types and <a href="#get-time-categories">time categories</a> are paged with <code>limit</code> and <code>page</code>, like the other lists. Earlier, <code>page</code> was ignored and every page returned the same results. See <a href="#pagination">Pagination</a>.</li>
 <li>All lists of types, tags and settings contain the <code>meta</code> property, except <a href="#get-statuses">Get Statuses</a>, which still returns an array.</li>
 </ul>
-<h3 id='changed'>Changed</h3>
+<h3 id='changed-2'>Changed</h3>
 <ul>
 <li><a href="#get-customers">Get Customers</a>, <a href="#get-projects">Get Projects</a> and <a href="#get-work-orders">Get Work Orders</a>: <code>lastModified</code> and the cursor compare with <code>updatedAt</code>, which the server sets on every change, instead of <code>modifiedDate</code>, which some changes did not update. A call with <code>lastModified</code> can return more records than before: those changes were missed earlier. Work orders without <code>modifiedDate</code> are also included now, and with <code>lastModified</code> but without <code>sortBy</code> work orders are sorted on <code>updatedAt</code>.</li>
 <li><strong>Breaking:</strong> The lists that support a cursor return HTTP 400 for a page that starts after the first 10 000 results when <code>sortBy</code> is a field other than <code>_id</code>, <code>updatedAt</code>, <code>modifiedDate</code>, <code>createDate</code>, <code>timestamp</code> or the list&#39;s default sort field. Such deep pages were sorted in memory and could fail with HTTP 500 on large accounts. Sort on one of those fields, use <code>lastModified</code>, or page with a cursor. Without <code>sortBy</code> nothing changes. See <a href="#pagination">Pagination</a>.</li>
@@ -20237,7 +20572,7 @@ A timer cannot be started for a user that already has an active timer.
 <li>Invoiceable machine time on time logs and machine time logs: an <code>invoiceableTime</code> of 0 is saved as the time when the machine prices it, as the price of a machine priced per hour already was. Earlier, a minimum charge got <code>pricePerHour</code> 0. To not charge for machine time, set <code>isInvoiceable</code> to <code>false</code>.</li>
 <li>A missing <code>Client-Secret</code> header returns HTTP 401 instead of HTTP 500. See <a href="#header-fields">Header fields</a>.</li>
 </ul>
-<h3 id='fixed'>Fixed</h3>
+<h3 id='fixed-2'>Fixed</h3>
 <ul>
 <li><a href="#update-a-time-log">Update a Time Log</a> with <code>isMachineTime</code> and <code>machine</code> but without <code>machineTimeSupplements</code> or <code>machineTimePrices</code>: the stored supplements and rows are used. Earlier, the request got no answer.</li>
 <li><a href="#update-a-work-order">Update a Work order</a>: a work order without <code>statusRef</code> (e.g. one created through the API) has the status of its <code>status</code> number, so a change of status sets the start and end dates as the work order settings say. Earlier, the dates were not set.</li>
@@ -20245,7 +20580,7 @@ A timer cannot be started for a user that already has an active timer.
 </ul>
 <h2 id='october-2026'>October 2026</h2>
 <p>Released on 30 October 2026.</p>
-<h3 id='added-2'>Added</h3>
+<h3 id='added-3'>Added</h3>
 <ul>
 <li><a href="#object-items">Object Items</a>: endpoints to list, get, create and update object items, <a href="#get-object-item-documents">Get Object Item Documents</a>, <a href="#available-events">webhook events</a> for object items and their documents, and Zapier triggers for object items.</li>
 <li><a href="#create-an-invoice">Create an Invoice</a> and <a href="#update-an-invoice">Update an Invoice</a>: the delivery date <code>actualDeliveryDate</code>. If it is not specified on a new invoice for a work order, it can be set from the date the work order was completed (an invoice setting in Seven Time).</li>
@@ -20253,7 +20588,7 @@ A timer cannot be started for a user that already has an active timer.
 <li><a href="#create-a-customer">Create a Customer</a>: <code>expenseDiscountWholeSale</code>, <code>expenseWholeSaleProfitMargin</code> and <code>expenseUseArticleNumberProfitMargin</code>, for discounts and markups on wholesale articles, including markup on purchase price per article number.</li>
 <li><a href="#get-supplier-invoices">Get supplier invoices</a>: the parameter <code>includeDistributed</code>. Together with <code>project</code>, it also includes supplier invoices that are distributed on several projects with a row on the project.</li>
 </ul>
-<h3 id='changed-2'>Changed</h3>
+<h3 id='changed-3'>Changed</h3>
 <ul>
 <li><strong>Breaking:</strong> <a href="#create-an-invoice">Create an Invoice</a> and <a href="#update-an-invoice">Update an Invoice</a> return HTTP 400 instead of HTTP 500 for validation errors, e.g. an id that is not found or an invalid value. HTTP 500 is only returned for server errors.</li>
 <li><strong>Breaking:</strong> Time logs and machine time logs that are attested (<code>status</code> 3) cannot be updated or deleted, and <code>status</code> can only be changed between 1 (new) and 2 (finished). On time logs, <code>isAbsence</code> cannot be changed, and <code>attestedBy</code> and <code>attestItem</code> are ignored. See <a href="#update-a-time-log">Update a Time Log</a> and <a href="#update-a-machine-time-log">Update a Machine Time Log</a>.</li>
@@ -20264,7 +20599,7 @@ A timer cannot be started for a user that already has an active timer.
 <li>Requests with an OAuth access token (e.g. through the Seven Time MCP server) follow the connected user&#39;s permissions as in Seven Time, also for other users&#39; time logs, absence, timers, tasks and documents. A user without the permission to see financial information doesn&#39;t get prices, costs or amounts. API keys are not affected. See <a href="#authentication">Authentication</a>.</li>
 <li><a href="#create-a-time-log">Create a Time Log</a>: if <code>customer</code> is not specified, the time log gets the customer of the project when Seven Time is set to have a dependency between customer and project.</li>
 </ul>
-<h3 id='fixed-2'>Fixed</h3>
+<h3 id='fixed-3'>Fixed</h3>
 <ul>
 <li><a href="#create-a-time-log">Create a Time Log</a> and <a href="#update-a-time-log">Update a Time Log</a>: <code>price</code> is calculated from the price per hour and the time (or the invoiceable time). Earlier, <code>price</code> could be wrong when <code>pricePerHour</code> was specified. A specified <code>pricePerHour</code> is used as it is, also 0, and a value that is not a number returns HTTP 400. A time log that is not invoiceable gets the invoiceable time 0 and the price 0.</li>
 <li>Supplier invoices: the <code>path</code> of a document is a download URL that is valid for one hour. Earlier, it was an internal path that returned HTTP 403. The internal path is in <code>realPath</code>.</li>
