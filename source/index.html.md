@@ -30,6 +30,7 @@ includes:
 - PurchaseOrders
 - Quotes
 - ResultUnits
+- SalaryDeviations
 - Statuses
 - SupplementOrders
 - SupplierInvoices
@@ -174,7 +175,7 @@ The cursor is an opaque string: don't build or change it, only send back the val
 
 With a cursor, the meta property only contains `limit`, `hasMore` and `nextCursor` (null on the last page), without counts.
 
-The cursor works on the lists of contact persons, customers, departments, distributors, driver journals, expense items, expenses, invoices, machine time logs, machines, object items, price lists, projects, purchase orders, quotes, supplement orders, supplier invoices, tasks, time logs, timers, users, vehicles and work orders.
+The cursor works on the lists of contact persons, customers, departments, distributors, driver journals, expense items, expenses, invoices, machine time logs, machines, object items, price lists, projects, purchase orders, quotes, salary deviations, supplement orders, supplier invoices, tasks, time logs, timers, users, vehicles and work orders.
 
 ```json
 {

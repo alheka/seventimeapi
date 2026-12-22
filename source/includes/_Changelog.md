@@ -2,6 +2,12 @@
 
 This section lists the changes in the API that can affect an integration, newest first. Changes marked **Breaking** may require changes in an integration that already uses the endpoint.
 
+## January 2027
+
+### Added
+
+* [Salary Deviations](#salary-deviations): new endpoints to get, create, update and delete salary deviations, e.g. overtime saved as compensatory time.
+
 ## December 2026
 
 ### Added
